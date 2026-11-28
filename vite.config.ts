@@ -17,11 +17,15 @@ export default defineConfig({
         name: 'Relay — Adaptive Sports Equipment',
         short_name: 'Relay',
         description: "Buy and sell adaptive sports equipment matched by fit, sport and classification — not a Facebook wall.",
-        theme_color: '#c1502e',
+        theme_color: '#faf7f1',
         background_color: '#faf7f1',
         display: 'standalone',
         start_url: '/',
         scope: '/',
+        shortcuts: [
+          { name: 'Browse equipment', short_name: 'Browse', url: '/', icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'List equipment', short_name: 'Sell', url: '/sell', icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }] },
+        ],
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },

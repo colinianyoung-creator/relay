@@ -3,6 +3,7 @@ import { AdminFeedbackPage } from '@/pages/AdminFeedback';
 import { Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { Nav } from '@/components/Nav';
 import { PromoBanner } from '@/components/PromoBanner';
+import { InstallPrompt } from '@/components/InstallPrompt';
 import { Footer } from '@/components/Footer';
 import { Browse } from '@/pages/Browse';
 import { ListingDetail } from '@/pages/ListingDetail';
@@ -82,6 +83,7 @@ function App() {
         </Routes>
       </main>
       <Footer />
+      <InstallPrompt />
     </div>
   );
 }
