@@ -23,6 +23,25 @@ export function AdminUsers() {
       .catch(() => setError('Could not load users.'));
   }, [profile?.is_admin]);
 
+  const visibleUsers = useMemo(
+    () => users?.filter((u) => matches(query, u.name, u.email, u.club)) ?? null,
+    [users, query],
+  );
+  const userSuggestions = useMemo(
+    () =>
+      query.trim() && users
+        ? rankSuggestions(
+            query,
+            users.flatMap((u) => [
+              { label: u.name, hint: u.email },
+              { label: u.email, hint: u.name },
+              ...(u.club ? [{ label: u.club, hint: 'Club' }] : []),
+            ]),
+          )
+        : [],
+    [users, query],
+  );
+
   if (authLoading) {
     return (
       <div className="flex justify-center py-24">
@@ -58,25 +77,6 @@ export function AdminUsers() {
       setBusyId(null);
     }
   }
-
-  const visibleUsers = useMemo(
-    () => users?.filter((u) => matches(query, u.name, u.email, u.club)) ?? null,
-    [users, query],
-  );
-  const userSuggestions = useMemo(
-    () =>
-      query.trim() && users
-        ? rankSuggestions(
-            query,
-            users.flatMap((u) => [
-              { label: u.name, hint: u.email },
-              { label: u.email, hint: u.name },
-              ...(u.club ? [{ label: u.club, hint: 'Club' }] : []),
-            ]),
-          )
-        : [],
-    [users, query],
-  );
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">

@@ -1,0 +1,50 @@
+name: Checks
+
+# Runs on every push to main and on pull requests. It does not block Vercel
+# deploys by itself; it tells you quickly (green tick or red cross on the
+# commit) when a change breaks the build, types or lint.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npx oxlint
+
+      - name: Type check and build
+        run: npm run build
+        env:
+          # Placeholders: the build only bundles the code, it never contacts
+          # Supabase or Stripe.
+          VITE_SUPABASE_URL: https://placeholder.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: placeholder
+          VITE_STRIPE_PUBLISHABLE_KEY: pk_test_placeholder
+
+      - name: Check serverless functions and Vercel config parse
+        run: |
+          node --check api/sitemap.js
+          node --check api/preview.js
+          node -e "JSON.parse(require('fs').readFileSync('vercel.json','utf8'))"
