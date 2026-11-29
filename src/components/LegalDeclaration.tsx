@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 // LEGAL_DECLARATION_VERSION in src/lib/consent.ts so each listing records
 // which version the seller saw.
 export const LEGAL_DECLARATION_LABEL =
-  'I confirm that I (or my club) am the sole legal owner of this equipment (it is not NHS, local council, Motability or other leased property, or loaned charity property), it has not been structurally re-welded or remanufactured, and it is not a prescription-only clinical device.';
+  'I confirm that I (or my club) am the sole legal owner of this equipment (it is not NHS, local council, Motability or other leased property, or loaned charity property), it has not been structurally re-welded or remanufactured, it is not a prescription-only clinical device, and it is not a powered wheelchair or mobility scooter.';
 
 /**
  * Mandatory, unticked-by-default declaration shown directly above a listing's

@@ -9,7 +9,7 @@ export const TERMS_VERSION = '2026-11-29';
 export const PRIVACY_VERSION = '2026-11-29';
 // Wording of the ownership & safety declaration sellers tick when listing
 // (src/components/LegalDeclaration.tsx). Bump when that wording changes.
-export const LEGAL_DECLARATION_VERSION = '2026-11-29.2';
+export const LEGAL_DECLARATION_VERSION = '2026-11-29.3';
 
 export type ConsentPurpose = 'terms' | 'fit_profile';
 
