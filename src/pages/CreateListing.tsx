@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ImagePlus, CheckCircle2, Loader2, X } from 'lucide-react';
 import { SPORTS, CONDITIONS, COUNTRIES, type Sport, type Condition, type Currency } from '@/types';
 import type { SellerType } from '@/lib/supabaseData';
+import { LegalDeclaration } from '@/components/LegalDeclaration';
 import { ListingPhoto } from '@/components/ListingPhoto';
 import {
   createListing,
@@ -59,6 +60,11 @@ export function CreateListing() {
   const [sellerType, setSellerType] = useState<SellerType | ''>('');
   const [sellerTypeError, setSellerTypeError] = useState<string | null>(null);
   const [vatReliefEligible, setVatReliefEligible] = useState(false);
+  const [legalAccepted, setLegalAccepted] = useState(false);
+  const [legalError, setLegalError] = useState<string | null>(null);
+  // Listings created before the declaration existed have none recorded, so
+  // editing one asks for it; one that's already accepted doesn't ask again.
+  const [legalAlreadyAccepted, setLegalAlreadyAccepted] = useState(false);
   const [isFree, setIsFree] = useState(false);
   const [promoCode, setPromoCode] = useState('');
   const [promoApplied, setPromoApplied] = useState(false);
@@ -174,6 +180,7 @@ export function CreateListing() {
       setMinUserWeightKg(source.minUserWeightKg?.toString() ?? '');
       setMaxUserWeightKg(source.maxUserWeightKg?.toString() ?? '');
       setExistingPhotoUrls(source.photos ?? []);
+      setLegalAlreadyAccepted(!!source.legalDeclarationAccepted);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -291,6 +298,11 @@ export function CreateListing() {
       setSellerTypeError('Select who this listing is from before publishing.');
       return;
     }
+    setLegalError(null);
+    if (!legalAlreadyAccepted && !legalAccepted) {
+      setLegalError('Please confirm the declaration above before publishing.');
+      return;
+    }
     setSubmitError(null);
     setSubmitting(true);
     try {
@@ -306,6 +318,7 @@ export function CreateListing() {
         category: CATEGORY_LABEL[sport],
         condition,
         sellerType: sellerType as SellerType,
+        legalDeclarationAccepted: legalAlreadyAccepted || legalAccepted,
         vatReliefEligible,
         // Price stays in whatever free/paid category the listing already
         // has in edit mode — the toggle is hidden, so `isFree` here just
@@ -477,23 +490,41 @@ export function CreateListing() {
 
           <fieldset className="m-0 border-0 p-0">
             <legend className="mb-2 block text-sm font-medium">Who's this listing from?</legend>
-            <div className="flex flex-wrap gap-4">
+            <div className="grid gap-3 sm:grid-cols-2">
               {(
                 [
-                  { value: 'individual', label: 'Private individual / non-profit club' },
-                  { value: 'commercial', label: 'Commercial trader' },
+                  {
+                    value: 'individual',
+                    label: 'Private individual / non-profit sports club',
+                    hint: 'I am selling my own personal gear or clearing a non-profit club fleet. Sales are generally tax-free.',
+                  },
+                  {
+                    value: 'commercial',
+                    label: 'Commercial trader / refurbisher',
+                    hint: 'I operate a business buying, refurbishing, and reselling equipment for profit.',
+                  },
                 ] as const
               ).map((opt) => (
-                <label key={opt.value} className="flex items-center gap-2 text-sm text-[var(--color-ink-soft)]">
+                <label
+                  key={opt.value}
+                  className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3.5 text-sm ${
+                    sellerType === opt.value
+                      ? 'border-[var(--color-ink)] bg-[var(--color-paper-raised)]'
+                      : 'border-[var(--color-line)] hover:border-[var(--color-ink-soft)]'
+                  }`}
+                >
                   <input
                     type="radio"
                     name="seller-type"
                     required
                     checked={sellerType === opt.value}
                     onChange={() => setSellerType(opt.value)}
-                    className="h-4 w-4 border-[var(--color-line)]"
+                    className="mt-0.5 h-4 w-4 shrink-0 border-[var(--color-line)]"
                   />
-                  {opt.label}
+                  <span>
+                    <span className="block font-medium text-[var(--color-ink)]">{opt.label}</span>
+                    <span className="mt-0.5 block text-xs text-[var(--color-ink-soft)]">{opt.hint}</span>
+                  </span>
                 </label>
               ))}
             </div>
@@ -902,6 +933,10 @@ export function CreateListing() {
             />
             I'm willing to ship this internationally (buyer usually covers freight)
           </label>
+
+          {!legalAlreadyAccepted && (
+            <LegalDeclaration checked={legalAccepted} onChange={setLegalAccepted} error={legalError} />
+          )}
 
           {submitError && <p role="alert" className="text-sm text-[var(--color-brand-dark)]">{submitError}</p>}
 

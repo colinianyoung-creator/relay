@@ -19,10 +19,20 @@ interface FaqSection {
   entries: FaqEntry[];
 }
 
-// Tax is deliberately last and short — it's one concern among many, and the
-// content stays hedged: UK tax treatment turns on HMRC's "badges of trade"
-// test, not on who the seller is, so this page never declares a category of
-// seller tax-free.
+// The last three sections (tax, prohibited items, liability) are the legal
+// ones. The tax wording is hedged on purpose: UK treatment turns on HMRC's
+// "badges of trade" test, not on who the seller is, and clubs are taxed
+// differently from individuals, so it never promises a category of seller
+// "zero tax". Sources, checked 2026-11-29 (re-check each April):
+//  - gov.uk/capital-gains-tax-personal-possessions (CGT only on possessions
+//    sold for £6,000+; assets with a life of 50 years or less are exempt)
+//  - gov.uk/government/publications/selling-online-and-paying-taxes and
+//    gov.uk/guidance/tax-free-allowances-on-property-and-trading-income
+//    (£1,000 trading allowance; selling unwanted possessions isn't trading)
+//  - gov.uk/guidance/check-if-you-need-to-register-as-a-digital-platform-operator
+//    and /selling-goods-or-services-on-a-digital-platform (platform reporting
+//    skips sellers with fewer than 30 sales of goods and about €2,000 or less)
+//  - gov.uk/tax-relief-cascs (a CASC is treated as a company for tax)
 const SECTIONS: FaqSection[] = [
   {
     id: 'buying',
@@ -286,18 +296,60 @@ const SECTIONS: FaqSection[] = [
   },
   {
     id: 'tax',
-    title: 'Tax, briefly',
+    title: 'UK tax & HMRC reporting',
     entries: [
       {
-        question: 'Do I owe tax for selling my own kit?',
+        question: 'Do I owe tax if I sell my own used kit?',
+        answer: (
+          <>
+            <p>
+              Normally no. Selling equipment you bought for yourself and have used is treated as
+              disposing of a personal possession, not running a business:
+            </p>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              <li>
+                <strong>Income Tax:</strong> not charged on selling unwanted possessions, and the
+                sale doesn't count towards the £1,000 trading allowance.
+              </li>
+              <li>
+                <strong>Capital Gains Tax:</strong> only applies to personal possessions sold for
+                £6,000 or more, and items with a useful life of 50 years or less, which covers
+                sports equipment and machinery, are exempt anyway.
+              </li>
+              <li>
+                <strong>VAT:</strong> you only charge VAT if you're VAT-registered for a business.
+              </li>
+            </ul>
+          </>
+        ),
+      },
+      {
+        question: 'What about sports clubs clearing old kit?',
         answer: (
           <p>
-            Selling something you bought for yourself — a chair you've outgrown, a handcycle
-            you've upgraded from — is normally you disposing of a personal possession, not running
-            a business, so there's usually nothing to report. A club retiring its own equipment is
-            generally the same picture, though a club may have its own tax or VAT registrations
-            worth checking with whoever does its accounts.
+            A non-profit club selling off its own old equipment is usually not trading either, but
+            clubs are taxed differently from individuals. Many are treated like companies for tax,
+            and a registered Community Amateur Sports Club has its own rules. If your club has any
+            tax or VAT registration, check with whoever does its accounts before listing.
           </p>
+        ),
+      },
+      {
+        question: 'Will Relay report my sales to HMRC?',
+        answer: (
+          <>
+            <p>
+              UK rules require online platforms to collect seller details and report sellers who
+              make 30 or more sales, or receive about £1,700 (€2,000), in a calendar year.
+            </p>
+            <p className="mt-2">
+              This is an administrative check, <strong>not a tax bill</strong>. Being reported
+              doesn't mean you owe anything, and most casual sellers of their own kit will never
+              reach it. The "private individual / non-profit club" or "commercial trader" choice
+              you make when you list is what feeds it, so pick whichever honestly describes you.
+              It doesn't change your fees.
+            </p>
+          </>
         ),
       },
       {
@@ -315,22 +367,11 @@ const SECTIONS: FaqSection[] = [
               <li>run it in an organised, business-like way.</li>
             </ul>
             <p className="mt-2">
-              Even then, the first £1,000 of trading income in a tax year is covered by the
-              trading allowance and needn't be reported.
+              If you're a commercial trader or refurbisher, tax is due on your profit once your
+              trading income for the tax year goes over the £1,000 trading allowance, and you may
+              also need to register for VAT as your turnover grows.
             </p>
           </>
-        ),
-      },
-      {
-        question: 'Will Relay report my sales to HMRC?',
-        answer: (
-          <p>
-            Online marketplaces must collect seller details and, for sellers over certain
-            thresholds, report sales activity to HMRC. Being reported isn't the same as owing tax.
-            The "private individual / non-profit club" or "commercial trader" choice when you list
-            is what feeds this, so pick whichever honestly describes you — it doesn't change your
-            fees.
-          </p>
         ),
       },
       {
@@ -363,6 +404,127 @@ const SECTIONS: FaqSection[] = [
             </a>{' '}
             or speak to an accountant.
           </p>
+        ),
+      },
+    ],
+  },
+  {
+    id: 'prohibited',
+    title: 'Prohibited items',
+    entries: [
+      {
+        question: "What can't be listed on Relay?",
+        answer: (
+          <>
+            <p>You can't list:</p>
+            <ol className="mt-2 list-decimal space-y-2 pl-5">
+              <li>
+                <strong>NHS, local council or charity-loaned equipment.</strong> You must be the
+                sole legal owner. Equipment on loan has to go back to whoever lent it.
+              </li>
+              <li>
+                <strong>Structurally re-welded or remanufactured frames.</strong> Changing a
+                frame's structure can make it unsafe and may invalidate the manufacturer's
+                conformity marking (UKCA or CE) and warranty.
+              </li>
+              <li>
+                <strong>Prescription or clinical medical devices,</strong> such as oxygen
+                concentrators and CPAP machines.
+              </li>
+              <li>
+                <strong>Items subject to an active MHRA or manufacturer safety recall.</strong>{' '}
+                Check the manufacturer's website and the MHRA's{' '}
+                <a
+                  href="https://www.gov.uk/drug-device-alerts"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline hover:text-[var(--color-ink)]"
+                >
+                  drug and device alerts
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>{' '}
+                before listing.
+              </li>
+            </ol>
+            <p className="mt-2">
+              Stolen or counterfeit items and kit with an undisclosed safety defect are also
+              banned. See the full list in the{' '}
+              <Link to="/terms" className="underline hover:text-[var(--color-ink)]">
+                Terms
+              </Link>
+              .
+            </p>
+          </>
+        ),
+      },
+      {
+        question: 'Why am I asked to confirm a declaration when I list?',
+        answer: (
+          <p>
+            Every listing includes your confirmation that you (or your club) own the equipment
+            outright and that it isn't any of the prohibited items above. Relay records when you
+            confirm it. A false declaration breaches the Terms, and Relay can remove the listing
+            and restrict the account.
+          </p>
+        ),
+      },
+      {
+        question: 'What happens if a prohibited item is listed?',
+        answer: (
+          <p>
+            Relay can remove it at any time. If you spot one, use <strong>Report this listing</strong>{' '}
+            on the listing page and say why.
+          </p>
+        ),
+      },
+    ],
+  },
+  {
+    id: 'liability',
+    title: 'Liability & safety',
+    entries: [
+      {
+        question: "What is Relay's role?",
+        answer: (
+          <p>
+            Relay is an introductory peer-to-peer marketplace and payment facilitator. Items are
+            sold by their owners, not by Relay. We introduce buyers and sellers and, through
+            Stripe, hold the buyer's payment until delivery is confirmed, then release it or
+            refund it under the rules in the Terms.
+          </p>
+        ),
+      },
+      {
+        question: 'Does Relay inspect or certify equipment?',
+        answer: (
+          <p>
+            No. Relay doesn't see, test, inspect or certify any equipment, and a listing is the
+            seller's own description. Before you use second-hand kit, especially anything that
+            bears your weight or travels at speed, have it checked by the club, the manufacturer
+            or a qualified mechanic.
+          </p>
+        ),
+      },
+      {
+        question: 'Who is responsible if something fails, is damaged or someone is hurt?',
+        answer: (
+          <>
+            <p>
+              To the fullest extent the law allows, Relay accepts no liability for structural
+              failure of equipment, damage in transit, or injury arising from equipment bought or
+              sold through the marketplace.
+            </p>
+            <p className="mt-2">
+              This doesn't limit anything the law doesn't allow us to limit, such as liability for
+              fraud, or for death or personal injury caused by our own negligence, and it doesn't
+              affect your legal rights as a buyer, including against a seller acting as a business.
+              See section 10 of the{' '}
+              <Link to="/terms" className="underline hover:text-[var(--color-ink)]">
+                Terms
+              </Link>
+              .
+            </p>
+          </>
         ),
       },
     ],

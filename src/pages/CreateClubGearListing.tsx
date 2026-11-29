@@ -13,6 +13,7 @@ import { CURRENCIES, CATEGORY_LABEL, SHOWS_SEAT_FIELDS } from '@/lib/listingFiel
 import { useAuth } from '@/lib/auth';
 import { AuthModal } from '@/components/AuthModal';
 import { PayoutsGate } from '@/components/PayoutsGate';
+import { LegalDeclaration } from '@/components/LegalDeclaration';
 import { formatPrice } from '@/lib/format';
 import type { Currency } from '@/types';
 
@@ -63,6 +64,8 @@ export function CreateClubGearListing() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [items, setItems] = useState<ItemDraft[]>([newItem(), newItem()]);
+  const [legalAccepted, setLegalAccepted] = useState(false);
+  const [legalError, setLegalError] = useState<string | null>(null);
 
   const MAX_PHOTOS = 6;
   const showsSeatFields = SHOWS_SEAT_FIELDS.includes(sport);
@@ -133,6 +136,12 @@ export function CreateClubGearListing() {
       return;
     }
 
+    setLegalError(null);
+    if (!legalAccepted) {
+      setLegalError('Please confirm the declaration above before publishing.');
+      return;
+    }
+
     if (!opts?.skipPayoutsCheck && !profile?.stripe_connect_charges_enabled) {
       setShowPayoutsGate(true);
       return;
@@ -167,6 +176,7 @@ export function CreateClubGearListing() {
           shipsInternationally,
           deliveryMethods,
           photos: photoUrls,
+          legalDeclarationAccepted: legalAccepted,
         },
         itemInputs,
       );
@@ -511,6 +521,8 @@ export function CreateClubGearListing() {
             </p>
           )}
         </div>
+
+        <LegalDeclaration checked={legalAccepted} onChange={setLegalAccepted} error={legalError} />
 
         {submitError && <p role="alert" className="text-sm text-[var(--color-brand-dark)]">{submitError}</p>}
 

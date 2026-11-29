@@ -49,10 +49,28 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           time — including in response to a safety report — without that being an admission the
           listing was actually unlawful or unsafe.
         </p>
+        <p className="mt-3">
+          Every listing includes a declaration, which Relay records, that you (or your club) are
+          the sole legal owner of the equipment and that it isn't any of the prohibited items
+          below. Making a false declaration breaches these terms.
+        </p>
         <p className="mt-3">You may not list:</p>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>Items you don't own or aren't authorised to sell</li>
-          <li>Stolen, counterfeit, or recalled equipment</li>
+          <li>Stolen or counterfeit equipment</li>
+          <li>
+            Equipment that is NHS, local council, or loaned charity property, or that you don't
+            solely and legally own
+          </li>
+          <li>
+            Frames that have been structurally re-welded or remanufactured, which can make them
+            unsafe and may invalidate the manufacturer's conformity marking
+          </li>
+          <li>
+            Prescription-only or clinical medical devices, such as oxygen concentrators and CPAP
+            machines
+          </li>
+          <li>Equipment subject to an active MHRA or manufacturer safety recall</li>
           <li>Equipment with a known safety defect that isn't clearly disclosed in the listing</li>
           <li>Anything unrelated to adaptive/para-sport equipment</li>
           <li>Items whose sale would breach export, sanctions, or other applicable law</li>
@@ -170,9 +188,12 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     title: '10. Liability',
     body: (
       <p>
-        Relay provides the marketplace "as is." To the fullest extent permitted by law, Relay
-        isn't liable for the condition, safety, legality, or accuracy of any listing, the conduct
-        of any buyer or seller, or losses arising from a transaction between members. Nothing in
+        Relay is an introductory peer-to-peer marketplace and payment facilitator, and provides
+        it "as is." Relay doesn't inspect, test or certify any equipment. To the fullest extent
+        permitted by law, Relay isn't liable for the condition, safety, legality, or accuracy of
+        any listing, for structural failure of equipment, damage in transit, or injury arising
+        from equipment bought or sold through the marketplace, for the conduct of any buyer or
+        seller, or for losses arising from a transaction between members. Nothing in
         these terms excludes liability that can't be excluded by law (for example, for fraud, or
         death or personal injury caused by our own negligence).
       </p>

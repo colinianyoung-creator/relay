@@ -67,6 +67,8 @@ export interface Listing extends StructuredSpec {
   /** Defaults to ['courier'] if missing/empty — demo listings don't set it. */
   deliveryMethods?: ('collection' | 'courier' | 'freight')[];
   sellerType?: 'individual' | 'commercial';
+  /** False for listings created before the declaration was introduced. */
+  legalDeclarationAccepted?: boolean;
   /** Set by a commercial seller — "designed solely for use by a disabled person" under VAT Notice 701/7. */
   vatReliefEligible?: boolean;
 }

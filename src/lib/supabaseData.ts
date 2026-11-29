@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { LEGAL_DECLARATION_VERSION } from '@/lib/consent';
 import type { Listing, Currency, FitProfile, ClubGearBundle, Seller, Sport, Condition } from '@/types';
 
 interface ListingRow {
@@ -31,6 +32,7 @@ interface ListingRow {
   sellable_individually: boolean;
   delivery_methods: ('collection' | 'courier' | 'freight')[] | null;
   seller_type: 'individual' | 'commercial' | null;
+  legal_declaration_accepted: boolean;
   vat_relief_eligible: boolean;
   profiles: {
     id: string;
@@ -76,6 +78,7 @@ function mapListing(row: ListingRow): Listing {
     sellableIndividually: row.sellable_individually,
     deliveryMethods: row.delivery_methods?.length ? row.delivery_methods : ['courier'],
     sellerType: row.seller_type ?? undefined,
+    legalDeclarationAccepted: row.legal_declaration_accepted,
     vatReliefEligible: row.vat_relief_eligible,
     seller: {
       id: seller?.id ?? row.seller_id,
@@ -145,6 +148,8 @@ export interface NewListingInput {
   currency: Currency;
   description: string;
   sellerType: SellerType;
+  /** The ownership & safety declaration, ticked on the form. Required to publish; the database enforces it too. */
+  legalDeclarationAccepted: boolean;
   /** Only meaningful when sellerType is 'commercial' — see 20261009123157_vat_relief.sql. */
   vatReliefEligible?: boolean;
   measurements: { label: string; value: string }[];
@@ -221,6 +226,8 @@ export async function createListing(sellerId: string, input: NewListingInput): P
       fee_status: feeStatus,
       seller_type: input.sellerType,
       vat_relief_eligible: input.sellerType === 'commercial' && !!input.vatReliefEligible,
+      legal_declaration_accepted: input.legalDeclarationAccepted,
+      legal_declaration_version: LEGAL_DECLARATION_VERSION,
     })
     .select('id')
     .single();
@@ -308,6 +315,12 @@ export async function updateListing(listingId: string, input: EditableListingFie
       photos: input.photos ?? [],
       seller_type: input.sellerType,
       vat_relief_eligible: input.sellerType === 'commercial' && !!input.vatReliefEligible,
+      // Only sent when ticked: a listing that predates the declaration gets
+      // it recorded on its next edit; an already-accepted one is locked by a
+      // database trigger, so re-sending changes nothing.
+      ...(input.legalDeclarationAccepted
+        ? { legal_declaration_accepted: true, legal_declaration_version: LEGAL_DECLARATION_VERSION }
+        : {}),
     })
     .eq('id', listingId)
     .is('sold_at', null);
@@ -333,6 +346,8 @@ export interface ClubGearSharedFields {
   shipsInternationally: boolean;
   deliveryMethods: ('collection' | 'courier' | 'freight')[];
   photos?: string[];
+  /** One declaration covers every item in the lot. */
+  legalDeclarationAccepted: boolean;
 }
 
 export interface ClubGearItemInput {
@@ -386,6 +401,8 @@ export async function createClubGearListing(
         photos: shared.photos ?? [],
         fee_status: 'exempt',
         sellable_individually: item.sellableIndividually,
+        legal_declaration_accepted: shared.legalDeclarationAccepted,
+        legal_declaration_version: LEGAL_DECLARATION_VERSION,
       })),
     )
     .select('id');
