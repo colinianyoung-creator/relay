@@ -115,11 +115,13 @@ const ALL_SPORTS: { id: Sport; label: string }[] = [
   { id: 'swimming', label: 'Para-swimming' },
   { id: 'tennis', label: 'Wheelchair tennis' },
   { id: 'everyday', label: 'Everyday wheelchairs' },
-  { id: 'power', label: 'Power aids & trikes' },
+  { id: 'power', label: 'Power add-ons & trikes' },
   { id: 'other', label: 'Other adaptive kit' },
 ];
 
-// Power aids & trikes are built but switched off until Stripe confirms in
+// Power add-ons & trikes (add-on power units, power-assist wheels and
+// attach-to-chair trikes, not powered wheelchairs or mobility scooters) are
+// built but switched off until Stripe confirms in
 // writing that used powered mobility aids sold peer-to-peer are acceptable
 // (its restricted-business list covers "prescription-only and regulated
 // medical devices"). Flip to true to show the category everywhere: Browse,

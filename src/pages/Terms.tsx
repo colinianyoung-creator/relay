@@ -70,6 +70,10 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
             Prescription-only or clinical medical devices, such as oxygen concentrators and CPAP
             machines
           </li>
+          <li>
+            Powered wheelchairs and mobility scooters, which are often NHS-supplied, leased, or
+            regulated as medical devices (add-on power units and trikes for sport are separate)
+          </li>
           <li>Equipment subject to an active MHRA or manufacturer safety recall</li>
           <li>Equipment with a known safety defect that isn't clearly disclosed in the listing</li>
           <li>Anything unrelated to adaptive sports and mobility equipment</li>

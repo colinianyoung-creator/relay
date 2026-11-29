@@ -14,7 +14,7 @@ export const MEASUREMENT_FIELDS: Record<Sport, string[]> = {
   swimming: ['Dimensions', 'Fitting'],
   tennis: ['Seat width', 'Camber', 'Wheel size'],
   everyday: ['Seat width', 'Seat depth', 'Back height', 'Camber', 'Wheel size', 'Frame weight'],
-  power: ['Type / model', 'Battery type and age', 'Range', 'Max speed', 'Key dimensions'],
+  power: ['Type / model', 'Fits (chair or frame size)', 'Battery type and age', 'Range', 'Max speed'],
   other: ['Key dimensions'],
 };
 
@@ -27,13 +27,13 @@ export const CATEGORY_LABEL: Record<Sport, string> = {
   swimming: 'Pool equipment',
   tennis: 'Sports wheelchair',
   everyday: 'Everyday wheelchair',
-  power: 'Power aid / trike',
+  power: 'Power add-on / trike',
   other: 'Adaptive equipment',
 };
 
 // Which structured, filterable fit fields make sense to ask for per sport —
 // a seat width doesn't mean anything for a boccia ramp, and a running blade
 // doesn't have one, but does have a recommended user weight/height range.
-export const SHOWS_SEAT_FIELDS: Sport[] = ['basketball', 'rugby', 'tennis', 'racing', 'everyday', 'power'];
+export const SHOWS_SEAT_FIELDS: Sport[] = ['basketball', 'rugby', 'tennis', 'racing', 'everyday'];
 export const SHOWS_WEIGHT_CAPACITY: Sport[] = ['basketball', 'rugby', 'tennis', 'racing', 'handcycling', 'everyday', 'power'];
 export const SHOWS_USER_RANGE: Sport[] = ['racing', 'handcycling', 'power', 'other'];

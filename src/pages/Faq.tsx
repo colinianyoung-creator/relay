@@ -435,6 +435,11 @@ const SECTIONS: FaqSection[] = [
                 concentrators and CPAP machines.
               </li>
               <li>
+                <strong>Powered wheelchairs and mobility scooters.</strong> They are often
+                NHS-supplied or leased, and are commonly regulated as medical devices. Add-on
+                power units and trikes are a separate category.
+              </li>
+              <li>
                 <strong>Items subject to an active MHRA or manufacturer safety recall.</strong>{' '}
                 Check the manufacturer's website and the MHRA's{' '}
                 <a
@@ -474,30 +479,34 @@ const SECTIONS: FaqSection[] = [
       ...(POWER_AIDS_ENABLED
         ? [
       {
-        question: 'Can I sell an everyday wheelchair, power chair, trike or attachment?',
+        question: 'Can I sell a power add-on or trike unit?',
         answer: (
           <>
             <p>
-              Yes, if you own it outright and it isn't one of the prohibited items above. Relay
-              has categories for <strong>everyday wheelchairs</strong> and{' '}
-              <strong>power aids &amp; trikes</strong> (power chairs, trikes, power-assist units
-              and other attachments). A few things to know before you list:
+              Yes, if you own it outright and it isn't one of the prohibited items above. The{' '}
+              <strong>power add-ons &amp; trikes</strong> category is for add-on power units,
+              power-assist wheels and attach-to-chair trikes, not for powered wheelchairs or
+              mobility scooters. A few things to know before you list:
             </p>
             <ul className="mt-2 list-disc space-y-1 pl-5">
+              <li>
+                <strong>Say what it fits:</strong> the make and model, and the chair or frame sizes
+                it works with, so buyers can check compatibility.
+              </li>
               <li>
                 <strong>Batteries:</strong> lithium batteries are classed as dangerous goods for
                 transport and many couriers won't carry them. Offer collection, or say clearly how
                 the item can travel.
               </li>
               <li>
-                <strong>Be exact about the details:</strong> model, age, battery condition and
-                range, any repairs, and whether it has been serviced.
+                <strong>Be exact about the details:</strong> age, battery condition and range, any
+                repairs, and whether it has been serviced.
               </li>
               <li>
-                <strong>Road use:</strong> powered chairs, trikes and electric-assist units are
-                subject to UK rules on power, speed and where they can be used. Only list kit that
-                is legal to use as described, and buyers should check what applies to them,
-                including insurance.
+                <strong>Road and pavement use:</strong> powered add-ons and trikes are subject to
+                UK rules on power, speed and where they can be used. Only list kit that is legal to
+                use as described, and buyers should check what applies to them, including
+                insurance.
               </li>
             </ul>
           </>
