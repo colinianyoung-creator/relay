@@ -1,4 +1,5 @@
 import { About } from '@/pages/About';
+import { NotFound } from '@/pages/NotFound';
 import { AdminFeedbackPage } from '@/pages/AdminFeedback';
 import { Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { Nav } from '@/components/Nav';
@@ -80,6 +81,7 @@ function App() {
           <Route path="/admin/orders" element={<AdminOrders />} />
           <Route path="/admin/feedback" element={<AdminFeedbackPage />} />
           <Route path="/admin/log" element={<AdminAuditLog />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       <Footer />
