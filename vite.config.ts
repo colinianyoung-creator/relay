@@ -38,6 +38,8 @@ export default defineConfig({
         // that have actually moved on — offline support here is about the
         // app still opening, not about browsing a frozen snapshot.
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
+        // Real files and the sitemap function must not fall back to the app shell.
+        navigateFallbackDenylist: [/^\/api\//, /^\/sitemap\.xml$/, /^\/robots\.txt$/],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/rest/v1/'),

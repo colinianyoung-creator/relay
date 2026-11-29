@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+
+# Signed-in, transactional and admin pages: nothing useful to index
+Disallow: /account
+Disallow: /admin/
+Disallow: /sell
+Disallow: /checkout/
+Disallow: /purchase/
+Disallow: /scan/
+Disallow: /auth/
+# Seller profile pages show people's names; keep them out of search results
+Disallow: /seller/
+
+Sitemap: https://relayadaptive.com/sitemap.xml
