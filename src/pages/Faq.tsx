@@ -4,6 +4,7 @@ import { ChevronDown } from 'lucide-react';
 import { LegalDraftNotice } from '@/components/LegalDraftNotice';
 import { LISTING_FEE_GBP } from '@/lib/supabaseData';
 import { PLATFORM_FEE_CAP_GBP, PLATFORM_FEE_PERCENT } from '@/lib/fees';
+import { POWER_AIDS_ENABLED } from '@/types';
 import { SearchBox } from '@/components/SearchBox';
 import { matchScore, matches, rankSuggestions } from '@/lib/search';
 
@@ -419,8 +420,10 @@ const SECTIONS: FaqSection[] = [
             <p>You can't list:</p>
             <ol className="mt-2 list-decimal space-y-2 pl-5">
               <li>
-                <strong>NHS, local council or charity-loaned equipment.</strong> You must be the
-                sole legal owner. Equipment on loan has to go back to whoever lent it.
+                <strong>NHS, local council, leased or charity-loaned equipment.</strong> You must
+                be the sole legal owner. That rules out chairs and power aids supplied by the NHS or
+                a council, or leased through Motability or a similar scheme. Equipment on loan or
+                lease has to go back to whoever it belongs to.
               </li>
               <li>
                 <strong>Structurally re-welded or remanufactured frames.</strong> Changing a
@@ -468,6 +471,40 @@ const SECTIONS: FaqSection[] = [
           </p>
         ),
       },
+      ...(POWER_AIDS_ENABLED
+        ? [
+      {
+        question: 'Can I sell an everyday wheelchair, power chair, trike or attachment?',
+        answer: (
+          <>
+            <p>
+              Yes, if you own it outright and it isn't one of the prohibited items above. Relay
+              has categories for <strong>everyday wheelchairs</strong> and{' '}
+              <strong>power aids &amp; trikes</strong> (power chairs, trikes, power-assist units
+              and other attachments). A few things to know before you list:
+            </p>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              <li>
+                <strong>Batteries:</strong> lithium batteries are classed as dangerous goods for
+                transport and many couriers won't carry them. Offer collection, or say clearly how
+                the item can travel.
+              </li>
+              <li>
+                <strong>Be exact about the details:</strong> model, age, battery condition and
+                range, any repairs, and whether it has been serviced.
+              </li>
+              <li>
+                <strong>Road use:</strong> powered chairs, trikes and electric-assist units are
+                subject to UK rules on power, speed and where they can be used. Only list kit that
+                is legal to use as described, and buyers should check what applies to them,
+                including insurance.
+              </li>
+            </ul>
+          </>
+        ),
+      },
+          ]
+        : []),
       {
         question: 'What happens if a prohibited item is listed?',
         answer: (

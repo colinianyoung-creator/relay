@@ -8,6 +8,8 @@ import {
   CircleDot,
   Wind,
   Package,
+  Accessibility,
+  BatteryCharging,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -24,5 +26,7 @@ export const categoryArt: Record<Sport, Art> = {
   boccia: { icon: Target, gradient: 'from-[#7c3aed] to-[#c4a6f7]' },
   swimming: { icon: Waves, gradient: 'from-[#06b6d4] to-[#7ce8f5]' },
   tennis: { icon: CircleDot, gradient: 'from-[#ca8a04] to-[#fde047]' },
+  everyday: { icon: Accessibility, gradient: 'from-[#0f766e] to-[#5eead4]' },
+  power: { icon: BatteryCharging, gradient: 'from-[#4338ca] to-[#a5b4fc]' },
   other: { icon: Package, gradient: 'from-[#475569] to-[#94a3b8]' },
 };

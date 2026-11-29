@@ -6,6 +6,8 @@ export type Sport =
   | 'boccia'
   | 'swimming'
   | 'tennis'
+  | 'everyday'
+  | 'power'
   | 'other';
 
 export type Condition = 'new' | 'like-new' | 'good' | 'fair';
@@ -104,7 +106,7 @@ export const COUNTRIES = [
   'Ireland',
 ] as const;
 
-export const SPORTS: { id: Sport; label: string }[] = [
+const ALL_SPORTS: { id: Sport; label: string }[] = [
   { id: 'basketball', label: 'Wheelchair basketball' },
   { id: 'rugby', label: 'Wheelchair rugby' },
   { id: 'racing', label: 'Athletics & racing' },
@@ -112,8 +114,21 @@ export const SPORTS: { id: Sport; label: string }[] = [
   { id: 'boccia', label: 'Boccia' },
   { id: 'swimming', label: 'Para-swimming' },
   { id: 'tennis', label: 'Wheelchair tennis' },
+  { id: 'everyday', label: 'Everyday wheelchairs' },
+  { id: 'power', label: 'Power aids & trikes' },
   { id: 'other', label: 'Other adaptive kit' },
 ];
+
+// Power aids & trikes are built but switched off until Stripe confirms in
+// writing that used powered mobility aids sold peer-to-peer are acceptable
+// (its restricted-business list covers "prescription-only and regulated
+// medical devices"). Flip to true to show the category everywhere: Browse,
+// both listing forms, alerts, saved searches and the FAQ entry.
+export const POWER_AIDS_ENABLED = false;
+
+export const SPORTS: { id: Sport; label: string }[] = ALL_SPORTS.filter(
+  (s) => s.id !== 'power' || POWER_AIDS_ENABLED,
+);
 
 export const CONDITIONS: { id: Condition; label: string }[] = [
   { id: 'new', label: 'New' },

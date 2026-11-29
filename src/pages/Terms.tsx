@@ -59,8 +59,8 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           <li>Items you don't own or aren't authorised to sell</li>
           <li>Stolen or counterfeit equipment</li>
           <li>
-            Equipment that is NHS, local council, or loaned charity property, or that you don't
-            solely and legally own
+            Equipment that is NHS, local council, leased (including through Motability) or loaned
+            charity property, or that you don't solely and legally own
           </li>
           <li>
             Frames that have been structurally re-welded or remanufactured, which can make them
@@ -72,7 +72,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           </li>
           <li>Equipment subject to an active MHRA or manufacturer safety recall</li>
           <li>Equipment with a known safety defect that isn't clearly disclosed in the listing</li>
-          <li>Anything unrelated to adaptive/para-sport equipment</li>
+          <li>Anything unrelated to adaptive sports and mobility equipment</li>
           <li>Items whose sale would breach export, sanctions, or other applicable law</li>
         </ul>
       </>
