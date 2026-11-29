@@ -6,7 +6,7 @@ import type { FitProfile } from '@/types';
 // that matters, and shown dates follow. Each consent row records the version
 // the person actually saw.
 export const TERMS_VERSION = '2026-11-23';
-export const PRIVACY_VERSION = '2026-11-23';
+export const PRIVACY_VERSION = '2026-11-29';
 
 export type ConsentPurpose = 'terms' | 'fit_profile';
 

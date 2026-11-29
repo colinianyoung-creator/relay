@@ -144,6 +144,12 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
             Relay: our legitimate interest.
           </li>
           <li>
+            <strong>Finding and fixing errors, and counting visits:</strong> when the site breaks
+            we receive an automatic error report, and we count page views and where visitors came
+            from, without cookies or tracking you across sites: our legitimate interest in
+            keeping Relay working and understanding how it's used.
+          </li>
+          <li>
             <strong>Tax, accounting and reporting duties,</strong> including reporting seller
             information to HMRC where the law requires it: legal obligation.
           </li>
@@ -184,6 +190,12 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           </li>
           <li>
             <strong>Vercel</strong> — hosts the Relay website as our data processor.
+          </li>
+          <li>
+            <strong>Sentry</strong> — receives automatic error reports when something breaks in
+            your browser (the error, the page address without any search terms, and your browser
+            and device type; no account details), as our data processor. Our reports go to
+            Sentry's EU region.
           </li>
           <li>
             <strong>Resend</strong> — sends our emails (account, activity and alert emails) as
@@ -300,7 +312,10 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
         Relay uses your browser's local storage to keep you signed in, remember small settings
         (like recent searches and a dismissed banner), and, if installed as an app, to cache the
         app shell for offline use. These are needed for the site to work as you'd expect. We don't
-        use third-party advertising or tracking cookies or analytics.
+        use advertising or tracking cookies. To understand how Relay is used we count page views
+        and referrers with Vercel Web Analytics, which sets no cookies, stores nothing on your
+        device and doesn't follow you across sites; it never counts your account, checkout or
+        admin pages.
       </p>
     ),
   },
