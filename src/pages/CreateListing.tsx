@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { PlaceInput } from '@/components/PlaceInput';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ImagePlus, CheckCircle2, Loader2, X } from 'lucide-react';
-import { SPORTS, CONDITIONS, COUNTRIES, type Sport, type Condition, type Currency } from '@/types';
+import { SPORTS, CONDITIONS, STORAGE_CONDITIONS, COUNTRIES, type Sport, type Condition, type StorageCondition, type Currency } from '@/types';
 import type { SellerType } from '@/lib/supabaseData';
 import { LegalDeclaration } from '@/components/LegalDeclaration';
 import { ListingPhoto } from '@/components/ListingPhoto';
@@ -57,6 +57,9 @@ export function CreateListing() {
   const [removedExistingPhotoUrls, setRemovedExistingPhotoUrls] = useState<string[]>([]);
   const [sport, setSport] = useState<Sport>('basketball');
   const [condition, setCondition] = useState<Condition>('good');
+  // Both optional. boughtNewMonth is the <input type="month"> value (YYYY-MM).
+  const [boughtNewMonth, setBoughtNewMonth] = useState('');
+  const [storageCondition, setStorageCondition] = useState<StorageCondition | ''>('');
   const [sellerType, setSellerType] = useState<SellerType | ''>('');
   const [sellerTypeError, setSellerTypeError] = useState<string | null>(null);
   const [vatReliefEligible, setVatReliefEligible] = useState(false);
@@ -121,6 +124,8 @@ export function CreateListing() {
       if (!source) return;
       setSport(source.sport);
       setCondition(source.condition);
+      setBoughtNewMonth(source.boughtNewOn?.slice(0, 7) ?? '');
+      setStorageCondition(source.storageCondition ?? '');
       setDescription(source.description);
       setCurrency(source.currency);
       setLocation(source.location);
@@ -165,6 +170,8 @@ export function CreateListing() {
       setPrice(source.price !== null ? String(source.price) : '');
       setSport(source.sport);
       setCondition(source.condition);
+      setBoughtNewMonth(source.boughtNewOn?.slice(0, 7) ?? '');
+      setStorageCondition(source.storageCondition ?? '');
       setDescription(source.description);
       setCurrency(source.currency);
       setLocation(source.location);
@@ -317,6 +324,8 @@ export function CreateListing() {
         sport,
         category: CATEGORY_LABEL[sport],
         condition,
+        boughtNewOn: boughtNewMonth ? `${boughtNewMonth}-01` : null,
+        storageCondition: storageCondition || null,
         sellerType: sellerType as SellerType,
         legalDeclarationAccepted: legalAlreadyAccepted || legalAccepted,
         vatReliefEligible,
@@ -609,6 +618,47 @@ export function CreateListing() {
                   </option>
                 ))}
               </select>
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="bought-new" className="mb-2 block text-sm font-medium">
+                Bought new <span className="font-normal text-[var(--color-ink-soft)]">(optional)</span>
+              </label>
+              <input
+                id="bought-new"
+                type="month"
+                min="1980-01"
+                max={new Date().toISOString().slice(0, 7)}
+                value={boughtNewMonth}
+                onChange={(e) => setBoughtNewMonth(e.target.value)}
+                className="w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] px-4 py-2.5 text-sm"
+              />
+              <p className="mt-1.5 text-xs text-[var(--color-ink-soft)]">
+                The month and year, as best you remember. Buyers use it to judge age and wear.
+              </p>
+            </div>
+            <div>
+              <label htmlFor="storage-condition" className="mb-2 block text-sm font-medium">
+                How it's been stored <span className="font-normal text-[var(--color-ink-soft)]">(optional)</span>
+              </label>
+              <select
+                id="storage-condition"
+                value={storageCondition}
+                onChange={(e) => setStorageCondition(e.target.value as StorageCondition | '')}
+                className="w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] px-4 py-2.5 text-sm"
+              >
+                <option value="">Not stated</option>
+                {STORAGE_CONDITIONS.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1.5 text-xs text-[var(--color-ink-soft)]">
+                Damp and cold affect frames, tyres and batteries.
+              </p>
             </div>
           </div>
 

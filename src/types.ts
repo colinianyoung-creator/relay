@@ -11,6 +11,7 @@ export type Sport =
   | 'other';
 
 export type Condition = 'new' | 'like-new' | 'good' | 'fair';
+export type StorageCondition = 'indoors' | 'garage-shed' | 'outdoors-covered' | 'storage-unit';
 
 export type Currency = 'GBP' | 'USD' | 'EUR' | 'AUD' | 'CAD';
 
@@ -50,6 +51,9 @@ export interface Listing extends StructuredSpec {
   sport: Sport;
   category: string;
   condition: Condition;
+  /** Month the item was bought new, as YYYY-MM-01. Optional. */
+  boughtNewOn?: string | null;
+  storageCondition?: StorageCondition | null;
   price: number | null;
   currency: Currency;
   description: string;
@@ -131,6 +135,13 @@ export const POWER_AIDS_ENABLED = false;
 export const SPORTS: { id: Sport; label: string }[] = ALL_SPORTS.filter(
   (s) => s.id !== 'power' || POWER_AIDS_ENABLED,
 );
+
+export const STORAGE_CONDITIONS: { id: StorageCondition; label: string }[] = [
+  { id: 'indoors', label: 'Indoors at home' },
+  { id: 'garage-shed', label: 'Garage or shed' },
+  { id: 'outdoors-covered', label: 'Outdoors, covered' },
+  { id: 'storage-unit', label: 'Storage unit' },
+];
 
 export const CONDITIONS: { id: Condition; label: string }[] = [
   { id: 'new', label: 'New' },

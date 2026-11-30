@@ -1,6 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import { LEGAL_DECLARATION_VERSION } from '@/lib/consent';
-import type { Listing, Currency, FitProfile, ClubGearBundle, Seller, Sport, Condition } from '@/types';
+import type { Listing, Currency, FitProfile, ClubGearBundle, Seller, Sport, Condition, StorageCondition } from '@/types';
 
 interface ListingRow {
   id: string;
@@ -9,6 +9,8 @@ interface ListingRow {
   sport: string;
   category: string;
   condition: string;
+  bought_new_on: string | null;
+  storage_condition: string | null;
   price: number | null;
   currency: string;
   description: string;
@@ -55,6 +57,8 @@ function mapListing(row: ListingRow): Listing {
     sport: row.sport as Listing['sport'],
     category: row.category,
     condition: row.condition as Listing['condition'],
+    boughtNewOn: row.bought_new_on,
+    storageCondition: row.storage_condition as StorageCondition | null,
     price: row.price,
     currency: row.currency as Currency,
     description: row.description,
@@ -144,6 +148,9 @@ export interface NewListingInput {
   sport: string;
   category: string;
   condition: string;
+  /** Month bought new as YYYY-MM-01, or null if not given. */
+  boughtNewOn?: string | null;
+  storageCondition?: string | null;
   price: number | null;
   currency: Currency;
   description: string;
@@ -207,6 +214,8 @@ export async function createListing(sellerId: string, input: NewListingInput): P
       sport: input.sport,
       category: input.category,
       condition: input.condition,
+      bought_new_on: input.boughtNewOn ?? null,
+      storage_condition: input.storageCondition ?? null,
       price: input.price,
       currency: input.currency,
       description: input.description,
@@ -297,6 +306,8 @@ export async function updateListing(listingId: string, input: EditableListingFie
       sport: input.sport,
       category: input.category,
       condition: input.condition,
+      bought_new_on: input.boughtNewOn ?? null,
+      storage_condition: input.storageCondition ?? null,
       price: input.price,
       currency: input.currency,
       description: input.description,

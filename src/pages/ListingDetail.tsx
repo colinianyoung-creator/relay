@@ -21,7 +21,7 @@ import { MakeOfferModal } from '@/components/MakeOfferModal';
 import { DeliverySuggestion } from '@/components/DeliverySuggestion';
 import { formatPrice, formatPriceExact, timeAgo } from '@/lib/format';
 import { buyerServiceFee } from '@/lib/fees';
-import type { Listing, FitProfile } from '@/types';
+import { STORAGE_CONDITIONS, type Listing, type FitProfile } from '@/types';
 
 const STRUCTURED_SPEC_LABELS: { key: keyof Listing; label: string; unit: string }[] = [
   { key: 'seatWidthCm', label: 'Seat width', unit: 'cm' },
@@ -125,6 +125,16 @@ export function ListingDetail() {
   const structuredSpecs = STRUCTURED_SPEC_LABELS.filter(
     ({ key }) => typeof listing[key] === 'number',
   );
+  // Optional seller-supplied facts, shown first in Specifications when present.
+  const ownerFacts: { label: string; value: string }[] = [];
+  if (listing.boughtNewOn) {
+    ownerFacts.push({
+      label: 'Bought new',
+      value: new Date(`${listing.boughtNewOn}T00:00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }),
+    });
+  }
+  const storedLabel = STORAGE_CONDITIONS.find((c) => c.id === listing.storageCondition)?.label;
+  if (storedLabel) ownerFacts.push({ label: 'Stored', value: storedLabel });
   const fitProfileUsable = hasAnyProfileData(fitProfile);
   const fitSignal = fitProfileUsable && hasFitSignal(listing, fitProfile);
   const fits = fitSignal && isLikelyFit(listing, fitProfile);
@@ -258,6 +268,14 @@ export function ListingDetail() {
           <div className="mt-8">
             <h2 className="mb-3 text-lg">Specifications</h2>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-3 rounded-xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 sm:grid-cols-3">
+              {ownerFacts.map((m) => (
+                <div key={m.label}>
+                  <dt className="text-xs uppercase tracking-wide text-[var(--color-ink-soft)]">
+                    {m.label}
+                  </dt>
+                  <dd className="mt-0.5 text-sm font-medium">{m.value}</dd>
+                </div>
+              ))}
               {listing.measurements.map((m) => (
                 <div key={m.label}>
                   <dt className="text-xs uppercase tracking-wide text-[var(--color-ink-soft)]">
