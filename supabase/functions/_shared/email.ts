@@ -99,7 +99,7 @@ export function wrapEmailBody({
             <tr>
               <td style="padding: 20px 40px 28px; border-top: 1px solid #e3e5ec;">
                 <p style="margin: 0; font-family: ${EMAIL_FONT_STACK}; font-size: 12px; color: #5b5e6b;">
-                  Relay — adaptive sports equipment, matched by fit.
+                  Relay — adaptive sports and active equipment, matched by fit.
                 </p>
               </td>
             </tr>

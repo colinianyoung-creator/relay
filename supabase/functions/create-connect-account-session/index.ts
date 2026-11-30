@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
     const businessProfile = {
       mcc: SPORTING_GOODS_MCC,
       url: `${SITE_URL}/seller/${user.id}`,
-      product_description: 'Secondhand adaptive sports equipment, sold peer-to-peer via Relay.',
+      product_description: 'Secondhand adaptive sports and active equipment, sold peer-to-peer via Relay.',
     };
 
     let accountId = profile.stripe_connect_account_id as string | null;

@@ -283,7 +283,7 @@ export function Browse() {
               Adaptive & para-sport equipment
             </p>
             <h1 className="max-w-2xl text-4xl leading-[1.08] sm:text-5xl">
-              The direct marketplace for adaptive sports equipment.
+              The direct marketplace for adaptive sports and active equipment.
             </h1>
             <p className="mt-4 max-w-xl text-[15px] text-[var(--color-ink-soft)]">
               Buy and sell sports wheelchairs, handcycles, running blades and adaptive kit

@@ -12,7 +12,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
       <>
         <p>
           Relay is an online marketplace that connects people buying and selling adaptive sports
-          equipment. When you list, buy or sell through Relay, the contract of sale is between
+          and active equipment. When you list, buy or sell through Relay, the contract of sale is between
           you and the other member — <strong>Relay is not a party to that sale</strong>, does not
           own, inspect, or guarantee any item listed, and is not a manufacturer or retailer of the
           equipment on the platform.
@@ -76,7 +76,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           </li>
           <li>Equipment subject to an active MHRA or manufacturer safety recall</li>
           <li>Equipment with a known safety defect that isn't clearly disclosed in the listing</li>
-          <li>Anything unrelated to adaptive sports and mobility equipment</li>
+          <li>Anything unrelated to adaptive sports, active or mobility equipment</li>
           <li>Items whose sale would breach export, sanctions, or other applicable law</li>
         </ul>
       </>

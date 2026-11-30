@@ -10,7 +10,7 @@ export function Footer() {
           <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-dark)] font-display text-xs text-white">
             R
           </span>
-          <span>Relay — adaptive sports equipment, matched by fit.</span>
+          <span>Relay — adaptive sports and active equipment, matched by fit.</span>
         </Link>
         <div className="flex flex-wrap justify-center gap-x-5 gap-y-1">
           <Link to="/how-it-works" className="hover:text-[var(--color-ink)]">

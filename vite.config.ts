@@ -14,9 +14,9 @@ export default defineConfig({
       devOptions: { enabled: true },
       includeAssets: ['favicon-32x32.png', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Relay — Adaptive Sports Equipment',
+        name: 'Relay — Adaptive Sports and Active Equipment',
         short_name: 'Relay',
-        description: "Buy and sell adaptive sports equipment matched by fit, sport and classification — not a Facebook wall.",
+        description: "Buy and sell adaptive sports and active equipment matched by fit, sport and classification — not a Facebook wall.",
         theme_color: '#faf7f1',
         background_color: '#faf7f1',
         display: 'standalone',
