@@ -43,6 +43,9 @@ export function Nav() {
           <NavLink to="/club-gear" className={({ isActive }) => (isActive ? 'text-[var(--color-ink)]' : 'hover:text-[var(--color-ink)]')}>
             Club Gear
           </NavLink>
+          <NavLink to="/parts" className={({ isActive }) => (isActive ? 'text-[var(--color-ink)]' : 'hover:text-[var(--color-ink)]')}>
+            Parts
+          </NavLink>
           <NavLink to="/how-it-works" className={({ isActive }) => (isActive ? 'text-[var(--color-ink)]' : 'hover:text-[var(--color-ink)]')}>
             How it works
           </NavLink>
@@ -137,6 +140,7 @@ export function Nav() {
           {[
             { to: '/', label: 'Browse', end: true },
             { to: '/club-gear', label: 'Club Gear' },
+            { to: '/parts', label: 'Parts' },
             { to: '/how-it-works', label: 'How it works' },
             { to: '/about', label: 'About' },
             ...(user ? [{ to: '/account', label: actionCount > 0 ? `My activity (${actionCount} to do)` : 'My activity' }] : []),
