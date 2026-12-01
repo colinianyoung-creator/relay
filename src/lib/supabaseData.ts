@@ -1495,6 +1495,19 @@ export async function createCustomOrder(
   return data.id as string;
 }
 
+/** The listing(s) an order covers, for a quote PDF — one for Buy now/offers, several for a club gear invoice. */
+export async function fetchOrderListings(orderId: string): Promise<Listing[]> {
+  const { data: order, error } = await supabase
+    .from('orders')
+    .select('listing_id, bundle_listing_ids')
+    .eq('id', orderId)
+    .single();
+  if (error) throw error;
+  const ids: string[] = order.listing_id ? [order.listing_id] : (order.bundle_listing_ids ?? []);
+  const listings = await Promise.all(ids.map((id) => fetchListing(id)));
+  return listings.filter((l): l is Listing => l !== null);
+}
+
 export async function payCustomOrder(
   orderId: string,
   deliveryMethod: 'collection' | 'courier' | 'freight',

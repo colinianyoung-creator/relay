@@ -9,6 +9,7 @@ import Stripe from 'npm:stripe@17';
 import { sendEmail, formatMoney, SITE_URL, wrapEmailBody } from '../_shared/email.ts';
 import { notifyUser } from '../_shared/notify.ts';
 import { listingMatchesSearch, type SavedSearch } from '../_shared/matchSearch.ts';
+import { prepareFitAlerts } from '../_shared/fitAlerts.ts';
 
 // A listing just went live (paid) — check it against every saved search and
 // notify each matching user once. Mirrors check-saved-searches, which
@@ -27,10 +28,13 @@ async function notifyMatchingSearches(
     ships_internationally: boolean;
     location: string;
     bundle_id: string | null;
+    seat_width_cm: number | null;
+    measurements: { label: string; value: string }[] | null;
   }[],
 ) {
   if (listings.length === 0) return;
   try {
+    await prepareFitAlerts(supabase, listings);
     const { data: searches, error } = await supabase
       .from('saved_searches')
       .select('user_id, sport, condition, country, min_price, max_price, free_only');
@@ -229,7 +233,7 @@ Deno.serve(async (req) => {
           .update({ fee_status: 'paid' })
           .eq('bundle_id', clubGearBundleId)
           .eq('fee_status', 'pending')
-          .select('id, title, price, currency, sport, condition, country, ships_internationally, location, bundle_id');
+          .select('id, title, price, currency, sport, condition, country, ships_internationally, location, bundle_id, seat_width_cm, measurements');
         if (listingsUpdateError) console.error('Failed to mark club gear listings paid', listingsUpdateError);
         else await notifyMatchingSearches(supabase, updatedClubGearListings ?? []);
 
@@ -251,7 +255,7 @@ Deno.serve(async (req) => {
         .update({ fee_status: 'paid' })
         .eq('id', listingId)
         .eq('stripe_checkout_session_id', session.id)
-        .select('id, title, price, currency, sport, condition, country, ships_internationally, location, bundle_id')
+        .select('id, title, price, currency, sport, condition, country, ships_internationally, location, bundle_id, seat_width_cm, measurements')
         .single();
       if (error) console.error('Failed to mark listing paid', error);
       else await notifyMatchingSearches(supabase, [updatedListing]);

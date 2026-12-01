@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { User } from '@supabase/supabase-js';
-import { SlidersHorizontal, Loader2, Ruler, BellPlus, Check, PackagePlus } from 'lucide-react';
+import { SlidersHorizontal, Loader2, Ruler, BellPlus, Check, PackagePlus, BellRing } from 'lucide-react';
 import {
   fetchListings,
   fetchActiveBundles,
@@ -29,6 +29,7 @@ import { AuthModal } from '@/components/AuthModal';
 import { SearchBox } from '@/components/SearchBox';
 import { PlaceInput } from '@/components/PlaceInput';
 import { NotifyMe } from '@/components/NotifyMe';
+import { FitAlertModal } from '@/components/FitAlertModal';
 import { matches, rankSuggestions, type Suggestion } from '@/lib/search';
 
 type BrowseEntry =
@@ -101,6 +102,7 @@ export function Browse() {
   const [saveSearchError, setSaveSearchError] = useState<string | null>(null);
   // Set once a "notify me" from an empty state succeeds; cleared when the filters change.
   const [notifyDone, setNotifyDone] = useState(false);
+  const [fitAlertUserId, setFitAlertUserId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user || !pendingActionRef.current) return;
@@ -449,6 +451,24 @@ export function Browse() {
           </span>
         </div>
 
+        <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <BellRing size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--color-brand-dark)]" />
+            <p className="text-sm">
+              <span className="font-medium">Can't find your fit?</span>{' '}
+              <span className="text-[var(--color-ink-soft)]">
+                Set your seat width and camber and we'll email you when a matching chair is listed.
+              </span>
+            </p>
+          </div>
+          <button
+            onClick={() => requireAuth((signedInUser) => setFitAlertUserId(signedInUser.id))}
+            className="shrink-0 rounded-full bg-[var(--color-ink)] px-4 py-2 text-sm font-medium text-white hover:bg-black"
+          >
+            Save fit alert
+          </button>
+        </div>
+
         {loadError && (
           <p role="alert" className="mb-6 text-sm text-[var(--color-brand-dark)]">
             Couldn't load listings right now — please try again in a moment.
@@ -550,6 +570,15 @@ export function Browse() {
             }
           }}
           onClose={() => setShowSizeModal(false)}
+        />
+      )}
+
+      {fitAlertUserId && (
+        <FitAlertModal
+          userId={fitAlertUserId}
+          initialSport={sport === 'all' ? null : sport}
+          initialSeatWidthCm={activeFitProfile?.seatWidthCm ?? null}
+          onClose={() => setFitAlertUserId(null)}
         />
       )}
 

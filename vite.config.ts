@@ -38,6 +38,9 @@ export default defineConfig({
         // that have actually moved on — offline support here is about the
         // app still opening, not about browsing a frozen snapshot.
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
+        // The quote-PDF libraries load only when someone clicks "Generate quote";
+        // don't make every first-time visitor download them up front.
+        globIgnores: ['**/jspdf*.js', '**/html2canvas*.js'],
         // Real files and the sitemap function must not fall back to the app shell.
         navigateFallbackDenylist: [/^\/api\//, /^\/sitemap\.xml$/, /^\/robots\.txt$/],
         runtimeCaching: [

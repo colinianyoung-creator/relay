@@ -4,6 +4,7 @@ import { CheckCircle2, Loader2, AlertTriangle } from 'lucide-react';
 import { fetchListing, fetchCompletedOrder, type CompletedOrder } from '@/lib/supabaseData';
 import { useAuth } from '@/lib/auth';
 import { ReviewForm as SharedReviewForm } from '@/components/ReviewForm';
+import { MaintenanceEssentials } from '@/components/MaintenanceEssentials';
 import type { Listing } from '@/types';
 
 const POLL_INTERVAL_MS = 1500;
@@ -132,6 +133,8 @@ export function PurchaseCheckoutConfirm() {
           Back to browse
         </Link>
       </div>
+
+      <MaintenanceEssentials sport={listing.sport} />
 
       {order && !order.alreadyReviewed && <ReviewForm order={order} sellerName={listing.seller.name} />}
     </div>

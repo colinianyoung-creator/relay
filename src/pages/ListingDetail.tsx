@@ -21,6 +21,8 @@ import { MakeOfferModal } from '@/components/MakeOfferModal';
 import { DeliverySuggestion } from '@/components/DeliverySuggestion';
 import { formatPrice, formatPriceExact, timeAgo } from '@/lib/format';
 import { buyerServiceFee } from '@/lib/fees';
+import { QuoteButton } from '@/components/QuoteButton';
+import { quoteForListing } from '@/lib/proFormaPdf';
 import { STORAGE_CONDITIONS, type Listing, type FitProfile } from '@/types';
 
 const STRUCTURED_SPEC_LABELS: { key: keyof Listing; label: string; unit: string }[] = [
@@ -409,6 +411,12 @@ export function ListingDetail() {
                         + {formatPriceExact(buyerServiceFee(listing.price), listing.currency)} service fee,
                         shown at checkout
                       </p>
+                    )}
+                    {listing.price !== null && (
+                      <QuoteButton
+                        className="mt-2.5"
+                        buildQuote={async () => quoteForListing(listing, window.location.origin)}
+                      />
                     )}
                   </>
                 )}

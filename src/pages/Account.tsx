@@ -21,6 +21,7 @@ import {
   fetchMessageThreads,
   fetchMyOrders,
   cancelCustomOrder,
+  fetchOrderListings,
   fetchMyOffers,
   acceptOffer,
   declineOffer,
@@ -50,6 +51,10 @@ import { ReviewForm } from '@/components/ReviewForm';
 import { RefundPanel } from '@/components/RefundPanel';
 import { TransactionDetails } from '@/components/TransactionDetails';
 import { SavedSearches } from '@/components/SavedSearches';
+import { SavedFitAlerts } from '@/components/SavedFitAlerts';
+import { QuoteButton } from '@/components/QuoteButton';
+import { listingToQuoteLine, type Quote } from '@/lib/proFormaPdf';
+import { buyerServiceFee } from '@/lib/fees';
 import { FitProfileForm } from '@/components/FitProfileForm';
 import { PayoutsPanel } from '@/components/PayoutsPanel';
 import { MessagesInbox } from '@/components/MessagesInbox';
@@ -275,6 +280,23 @@ export function Account() {
     } catch (err) {
       setArchiveError(err instanceof Error ? err.message : 'Could not unarchive that order.');
     }
+  }
+
+  async function buildInvoiceQuote(inv: MyOrder, buyerName: string): Promise<Quote> {
+    const listings = await fetchOrderListings(inv.id);
+    const single = listings.length === 1;
+    return {
+      reference: `RLY-INV-${inv.id.slice(0, 8).toUpperCase()}`,
+      // A negotiated invoice price can differ from the listed prices, so the
+      // agreed total is the subtotal and individual lines show as included.
+      lines: listings.map((l) => ({ ...listingToQuoteLine(l), price: single ? inv.amount : null })),
+      subtotal: inv.amount,
+      currency: inv.currency,
+      serviceFee: inv.buyerFeeAmount > 0 ? inv.buyerFeeAmount : buyerServiceFee(inv.amount),
+      checkoutUrl: `${window.location.origin}/checkout/order/${inv.id}`,
+      invoiceFor: buyerName,
+      lotTitle: single ? undefined : inv.title,
+    };
   }
 
   function handlePayInvoice(invoice: MyOrder) {
@@ -644,6 +666,7 @@ export function Account() {
             </div>
           ))}
         {tab === 'Saved' && user && <SavedSearches userId={user.id} />}
+        {tab === 'Saved' && user && <SavedFitAlerts userId={user.id} />}
 
         {tab === 'Messages' && user && (
           <MessagesInbox userId={user.id} threads={messages} onThreadsChanged={refreshMessages} />
@@ -713,6 +736,12 @@ export function Account() {
                                     {timeAgo(inv.createdAt.slice(0, 10))}
                                   </p>
                                 </div>
+                                <QuoteButton
+                                  compact
+                                  buildQuote={() =>
+                                    buildInvoiceQuote(inv, viewRole === 'buyer' ? (profile?.name ?? 'the buyer') : inv.counterpartyName)
+                                  }
+                                />
                                 {viewRole === 'buyer' ? (
                                   <div className="flex shrink-0 gap-2">
                                     <button

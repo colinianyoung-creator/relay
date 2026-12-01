@@ -16,6 +16,7 @@ import { ListingCheckoutConfirm } from '@/pages/ListingCheckoutConfirm';
 import { PurchaseCheckoutConfirm } from '@/pages/PurchaseCheckoutConfirm';
 import { Terms } from '@/pages/Terms';
 import { Faq } from '@/pages/Faq';
+import { Parts } from '@/pages/Parts';
 import { Privacy } from '@/pages/Privacy';
 import { AdminReports } from '@/pages/AdminReports';
 import { AdminUsers } from '@/pages/AdminUsers';
@@ -73,6 +74,7 @@ function App() {
           <Route path="/how-it-works" element={<HowItWorks />} />
           <Route path="/about" element={<About />} />
           <Route path="/terms" element={<Terms />} />
+          <Route path="/parts" element={<Parts />} />
           <Route path="/faq" element={<Faq />} />
           <Route path="/faq/tax" element={<Navigate to="/faq#tax" replace />} />
           <Route path="/privacy" element={<Privacy />} />

@@ -7,6 +7,7 @@ import { corsHeaders } from '../_shared/cors.ts';
 import { notifyUser } from '../_shared/notify.ts';
 import { formatMoney, SITE_URL } from '../_shared/email.ts';
 import { listingMatchesSearch, type SavedSearch } from '../_shared/matchSearch.ts';
+import { prepareFitAlerts } from '../_shared/fitAlerts.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -48,7 +49,7 @@ Deno.serve(async (req) => {
 
     const { data: listings, error: listingsError } = await supabase
       .from('listings')
-      .select('id, title, price, currency, sport, condition, country, ships_internationally, location, fee_status, bundle_id')
+      .select('id, title, price, currency, sport, condition, country, ships_internationally, location, fee_status, bundle_id, seat_width_cm, measurements')
       .in('id', listingIds);
     if (listingsError) throw listingsError;
 
@@ -58,6 +59,9 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
+
+    // Prepared before the saved-search matching so a failure there can't skip it.
+    await prepareFitAlerts(supabase, liveListings);
 
     const { data: searches, error: searchesError } = await supabase
       .from('saved_searches')

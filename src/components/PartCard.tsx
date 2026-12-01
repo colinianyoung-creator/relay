@@ -1,0 +1,27 @@
+import { ExternalLink } from 'lucide-react';
+import { isAffiliate, productHref, type PartProduct } from '@/lib/partsCatalog';
+
+export function PartCard({ product }: { product: PartProduct }) {
+  const affiliate = isAffiliate(product);
+  return (
+    <article className="flex flex-col rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5">
+      <p className="text-xs uppercase tracking-wide text-[var(--color-ink-soft)]">{product.brand ?? 'Consumable'}</p>
+      <h3 className="mt-1 text-base font-medium">{product.name}</h3>
+      <p className="mt-2 text-sm text-[var(--color-ink-soft)]">{product.blurb}</p>
+      <p className="mt-3 border-t border-[var(--color-line)] pt-3 text-xs text-[var(--color-ink-soft)]">
+        <span className="font-medium text-[var(--color-ink)]">Check first: </span>
+        {product.check}
+      </p>
+      <a
+        href={productHref(product)}
+        target="_blank"
+        rel={affiliate ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}
+        className="mt-4 inline-flex items-center justify-center gap-1.5 self-start rounded-full bg-[var(--color-ink)] px-4 py-2 text-sm font-medium text-white hover:bg-black"
+      >
+        {affiliate ? 'View at retailer' : 'Search for it'}
+        <ExternalLink size={13} aria-hidden="true" />
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
+    </article>
+  );
+}
