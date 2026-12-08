@@ -111,7 +111,8 @@ export function RequestRefundModal({
                 </div>
                 <p className="text-xs text-[var(--color-ink-soft)]">
                   The seller will be emailed and asked to approve or decline. Nothing is refunded until
-                  they approve. If they decline, you can escalate it to Relay.
+                  they approve. If they decline, or don't respond within 5 days, you can escalate it to
+                  Relay.
                 </p>
               </div>
             ) : (

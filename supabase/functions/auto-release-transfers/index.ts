@@ -11,6 +11,7 @@ import Stripe from 'npm:stripe@17';
 import { corsHeaders } from '../_shared/cors.ts';
 import { notifyUser } from '../_shared/notify.ts';
 import { releaseTransfer } from '../_shared/releaseTransfer.ts';
+import { refundHoldReason } from '../_shared/refundHold.ts';
 
 const REMINDER_DAYS = 11;
 const RELEASE_DAYS = 14;
@@ -49,6 +50,16 @@ Deno.serve(async (req) => {
   const errors: string[] = [];
 
   try {
+    // Cheap skip before releaseTransfer, which enforces the same rule.
+    async function refundBlocksRelease(orderId: string): Promise<boolean> {
+      const { data: refund, error } = await supabase
+        .from('refund_requests')
+        .select('status, updated_at')
+        .eq('order_id', orderId)
+        .maybeSingle();
+      return !!error || refundHoldReason(refund, true) !== null;
+    }
+
     // --- Reminder pass ---
     const { data: dueForReminder, error: reminderFetchError } = await supabase
       .from('orders')
@@ -62,13 +73,7 @@ Deno.serve(async (req) => {
       console.error('Failed to fetch orders due for reminder', reminderFetchError);
     } else {
       for (const order of dueForReminder ?? []) {
-        const { data: pendingRefund } = await supabase
-          .from('refund_requests')
-          .select('id')
-          .eq('order_id', order.id)
-          .eq('status', 'pending')
-          .maybeSingle();
-        if (pendingRefund) continue;
+        if (await refundBlocksRelease(order.id)) continue;
 
         await notifyUser(
           supabase,
@@ -99,13 +104,7 @@ Deno.serve(async (req) => {
       console.error('Failed to fetch orders due for release', releaseFetchError);
     } else {
       for (const order of dueForRelease ?? []) {
-        const { data: pendingRefund } = await supabase
-          .from('refund_requests')
-          .select('id')
-          .eq('order_id', order.id)
-          .eq('status', 'pending')
-          .maybeSingle();
-        if (pendingRefund) continue;
+        if (await refundBlocksRelease(order.id)) continue;
 
         const result = await releaseTransfer(supabase, stripe, order, 'auto_release');
         if (result.ok) released += 1;
@@ -127,13 +126,7 @@ Deno.serve(async (req) => {
       console.error('Failed to fetch orders due for delivered-release', deliveredFetchError);
     } else {
       for (const order of dueForDeliveredRelease ?? []) {
-        const { data: pendingRefund } = await supabase
-          .from('refund_requests')
-          .select('id')
-          .eq('order_id', order.id)
-          .eq('status', 'pending')
-          .maybeSingle();
-        if (pendingRefund) continue;
+        if (await refundBlocksRelease(order.id)) continue;
 
         const result = await releaseTransfer(supabase, stripe, order, 'delivery_timeout');
         if (result.ok) deliveredReleased += 1;

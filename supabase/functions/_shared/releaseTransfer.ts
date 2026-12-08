@@ -4,11 +4,12 @@
 // Receipt), confirm-handover (QR-scanned collection handoff), and
 // auto-release-transfers (14-day no-response fallback, or 48h after a
 // self-reported courier delivery). Never assumes the caller already checked
-// eligibility — re-checks transfer_status, disputes and pending refund
+// eligibility — re-checks transfer_status, disputes and open refund
 // requests itself so it's safe to call from any of those paths.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import Stripe from 'npm:stripe@17';
 import { notifyUser } from './notify.ts';
+import { refundHoldReason } from './refundHold.ts';
 
 export type ReleasedBy = 'buyer_confirmed' | 'auto_release' | 'admin' | 'delivery_timeout';
 
@@ -39,14 +40,19 @@ export async function releaseTransfer(
     return { ok: false, error: 'This order has no payment on file.' };
   }
 
-  const { data: pendingRefund } = await supabase
+  const { data: refund, error: refundError } = await supabase
     .from('refund_requests')
-    .select('id')
+    .select('status, updated_at')
     .eq('order_id', order.id)
-    .eq('status', 'pending')
     .maybeSingle();
-  if (pendingRefund) {
-    return { ok: false, error: 'This order has a pending refund request — resolve that first.' };
+  // If we can't tell whether a refund is open, don't pay out.
+  if (refundError) {
+    console.error('Could not check refund state for order', order.id, refundError);
+    return { ok: false, error: "Couldn't check this order's refund status. Please try again." };
+  }
+  const holdReason = refundHoldReason(refund, releasedBy === 'auto_release' || releasedBy === 'delivery_timeout');
+  if (holdReason) {
+    return { ok: false, error: holdReason };
   }
 
   const { data: seller } = await supabase

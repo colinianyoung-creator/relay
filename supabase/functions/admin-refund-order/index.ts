@@ -76,9 +76,11 @@ Deno.serve(async (req) => {
       .select('id, status')
       .eq('order_id', orderId)
       .maybeSingle();
-    if (existingRequest && existingRequest.status !== 'failed' && existingRequest.status !== 'escalated') {
+    // Admin can step in on a request at any stage — including one the seller
+    // is ignoring — but never refund the same order twice.
+    if (existingRequest?.status === 'refunded') {
       return new Response(
-        JSON.stringify({ error: 'This order already has a refund request in progress or resolved.' }),
+        JSON.stringify({ error: 'This order has already been refunded.' }),
         { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
       );
     }

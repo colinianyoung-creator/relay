@@ -140,7 +140,7 @@ Deno.serve(async (req) => {
       `Action needed: refund requested for ${itemTitle} (${amountText})`,
       `<p><strong>A buyer has asked for a refund of ${amountText}</strong> on ${itemTitle}.</p>
        <p>Reason: ${esc(String(reason))}${details ? ` — ${esc(String(details))}` : ''}</p>
-       <p>Nothing is refunded until you approve it. Please approve or decline it as soon as you can — the buyer is waiting on your answer.</p>
+       <p>Nothing is refunded until you approve it. Please approve or decline it within 5 days — after that the buyer can ask Relay to decide.</p>
        <p><a href="${SITE_URL}/account?tab=orders" style="display:inline-block;padding:10px 18px;background:#e8583d;color:#fff;border-radius:999px;text-decoration:none;font-weight:600">Review the refund request</a></p>`,
     );
 

@@ -1,9 +1,10 @@
-// Buyer-only: escalates a declined refund request to Relay directly, since
-// a decline used to be a dead end — no formal second attempt, no admin
-// visibility, just messaging the seller. This is that second step.
+// Buyer-only: asks Relay to review a refund request — one the seller
+// declined, or one the seller has left unanswered (see canEscalatePending).
+// The payment stays held while it's escalated (see _shared/refundHold.ts).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';
 import { notifyUser } from '../_shared/notify.ts';
+import { canEscalatePending, SELLER_REPLY_DAYS } from '../_shared/refundHold.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -45,7 +46,7 @@ Deno.serve(async (req) => {
 
     const { data: request, error: requestError } = await supabase
       .from('refund_requests')
-      .select('id, order_id, buyer_id, seller_id, status, reason')
+      .select('id, order_id, buyer_id, seller_id, status, reason, created_at')
       .eq('id', requestId)
       .single();
     if (requestError || !request) {
@@ -60,17 +61,40 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
-    if (request.status !== 'declined') {
-      return new Response(JSON.stringify({ error: 'Only a declined refund request can be escalated' }), {
+    const unanswered = request.status === 'pending';
+    if (unanswered) {
+      const { data: ret, error: retError } = await supabase
+        .from('order_returns')
+        .select('shipped_at, received_at')
+        .eq('order_id', request.order_id)
+        .maybeSingle();
+      if (retError || !canEscalatePending(request.created_at, ret)) {
+        return new Response(
+          JSON.stringify({ error: `The seller has ${SELLER_REPLY_DAYS} days to respond before you can escalate.` }),
+          { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+    } else if (request.status !== 'declined') {
+      return new Response(JSON.stringify({ error: 'This refund request cannot be escalated' }), {
         status: 409,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 
-    const { error: updateError } = await supabase
+    // Matching on the status we read stops this overwriting a seller's
+    // approval or decline that landed in the meantime.
+    const { data: updated, error: updateError } = await supabase
       .from('refund_requests')
       .update({ status: 'escalated', escalated_at: new Date().toISOString(), updated_at: new Date().toISOString() })
-      .eq('id', requestId);
+      .eq('id', requestId)
+      .eq('status', request.status)
+      .select('id');
+    if (!updateError && !updated?.length) {
+      return new Response(JSON.stringify({ error: 'This request has just changed. Refresh and check it again.' }), {
+        status: 409,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
     if (updateError) {
       console.error(updateError);
       return new Response(JSON.stringify({ error: 'Could not escalate that request.' }), {
@@ -85,7 +109,7 @@ Deno.serve(async (req) => {
         supabase,
         admin.id,
         'Refund request escalated',
-        `<p>A buyer has escalated a declined refund request — ${request.reason}. Check Admin &gt; Orders to review it.</p>`,
+        `<p>A buyer has escalated ${unanswered ? 'an unanswered' : 'a declined'} refund request — ${request.reason}. Check Admin &gt; Orders to review it.</p>`,
       );
     }
 
@@ -93,7 +117,7 @@ Deno.serve(async (req) => {
       supabase,
       request.seller_id,
       'A refund request was escalated to Relay',
-      "<p>The buyer has asked Relay to review a refund request you declined on one of your orders. Relay's team will follow up if needed.</p>",
+      `<p>The buyer has asked Relay to review a refund request ${unanswered ? "that hasn't had a response" : 'you declined'} on one of your orders. The payment is on hold while Relay's team looks at it.</p>`,
     );
 
     return new Response(JSON.stringify({ status: 'escalated' }), {

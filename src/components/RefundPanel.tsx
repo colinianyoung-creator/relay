@@ -13,7 +13,12 @@ import {
 } from '@/lib/supabaseData';
 import { RequestRefundModal } from './RequestRefundModal';
 import { formatDate, formatPriceExact } from '@/lib/format';
-import { REFUND_WINDOW_DAYS, refundWindowEnd } from '@/lib/refundWindow';
+import {
+  declineHoldEnd,
+  pendingEscalationDate,
+  REFUND_WINDOW_DAYS,
+  refundWindowEnd,
+} from '@/lib/refundWindow';
 import { useAuth } from '@/lib/auth';
 import { OrderStatusTracker } from './OrderStatusTracker';
 import { Badge } from './Badge';
@@ -174,6 +179,10 @@ export function RefundPanel({
   // respond-refund-request, so this is a UI convenience, not the only guard.
   const returnRequired = order.refundReason !== 'Item never arrived/collected';
   const canApprove = !returnRequired || !!order.returnReceivedAt;
+  // A seller who doesn't answer can be taken to Relay after a few days.
+  const escalateFrom = pendingEscalationDate(order);
+  const canEscalateUnanswered = escalateFrom !== null && escalateFrom.getTime() <= Date.now();
+  const declineHeldUntil = declineHoldEnd(order);
 
   return (
     <div
@@ -538,6 +547,28 @@ export function RefundPanel({
           ) : (
             <p className="mt-1 text-[var(--color-ink-soft)]">Awaiting a response from the seller.</p>
           )}
+
+          {viewRole === 'buyer' &&
+            escalateFrom &&
+            (canEscalateUnanswered ? (
+              <button
+                onClick={handleEscalate}
+                disabled={busy}
+                className="mt-2 flex items-center gap-1.5 rounded-full border border-[var(--color-line)] px-3 py-1.5 text-xs font-medium text-[var(--color-ink-soft)] hover:border-[var(--color-ink)] hover:text-[var(--color-ink)] disabled:opacity-60"
+              >
+                {busy && <Loader2 size={12} className="animate-spin" />}
+                Escalate to Relay
+              </button>
+            ) : (
+              <p className="mt-1 text-xs text-[var(--color-ink-soft)]">
+                No answer by {formatDate(escalateFrom)}? You'll be able to ask Relay to step in.
+              </p>
+            ))}
+          {viewRole === 'seller' && escalateFrom && !canEscalateUnanswered && (
+            <p className="mt-2 text-xs text-[var(--color-ink-soft)]">
+              Please respond by {formatDate(escalateFrom)}. After that the buyer can ask Relay to decide.
+            </p>
+          )}
         </div>
       )}
 
@@ -546,6 +577,13 @@ export function RefundPanel({
           <Badge tone="brand">Declined</Badge>
           {order.refundSellerResponse && (
             <p className="mt-1.5 text-[var(--color-ink-soft)]">{order.refundSellerResponse}</p>
+          )}
+          {!paidOut && declineHeldUntil && declineHeldUntil.getTime() > Date.now() && (
+            <p className="mt-1.5 text-xs text-[var(--color-ink-soft)]">
+              {viewRole === 'buyer'
+                ? `Your payment is held until ${formatDate(declineHeldUntil)} so you can escalate.`
+                : `The payment stays held until ${formatDate(declineHeldUntil)} in case the buyer escalates.`}
+            </p>
           )}
           {viewRole === 'buyer' && (
             <button
@@ -563,7 +601,9 @@ export function RefundPanel({
       {order.refundRequestId && order.refundStatus === 'escalated' && (
         <div>
           <Badge>Escalated to Relay</Badge>
-          <p className="mt-1.5 text-[var(--color-ink-soft)]">They'll review and follow up.</p>
+          <p className="mt-1.5 text-[var(--color-ink-soft)]">
+            They'll review and follow up.{!paidOut && ' The payment is on hold until then.'}
+          </p>
         </div>
       )}
 

@@ -233,8 +233,10 @@ const SECTIONS: FaqSection[] = [
               money, so it's best to raise a problem early.
             </p>
             <p className="mt-2">
-              If they decline and you think that's wrong, you can escalate to Relay, who review it
-              and either issue the refund or reply with their reasoning. Relay doesn't guarantee an
+              If they decline and you think that's wrong, or they don't respond within 5 days, you
+              can escalate to Relay, who review it and either issue the refund or reply with their
+              reasoning. The payment isn't released automatically while a request is open or under
+              review, or for 7 days after a decline. Relay doesn't guarantee an
               outcome, and these are mostly private sales between individuals, so be precise about
               condition before you pay.
             </p>

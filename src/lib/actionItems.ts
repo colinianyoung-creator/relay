@@ -8,6 +8,7 @@ import {
   type Offer,
 } from '@/lib/supabaseData';
 import { formatPrice } from '@/lib/format';
+import { pendingEscalationDate } from '@/lib/refundWindow';
 
 // "Action required" is derived from the live state of the user's orders,
 // offers and messages rather than stored as notification rows: an item is
@@ -107,6 +108,13 @@ export function deriveActionItems(input: {
           detail: `${who} has asked for ${o.title} to be returned before your refund`,
           target: { tab: 'Orders', role: 'buyer', itemId: o.id },
         });
+      } else if (o.refundStatus === 'pending' && (pendingEscalationDate(o)?.getTime() ?? Infinity) <= now) {
+        items.push({
+          id: `unanswered:${o.id}`,
+          title: 'Your refund request is unanswered',
+          detail: `${who} hasn't responded about ${o.title} — you can escalate it to Relay`,
+          target: { tab: 'Orders', role: 'buyer', itemId: o.id },
+        });
       } else if (
         o.refundStatus === 'declined' &&
         o.refundRequestedAt &&
@@ -122,7 +130,7 @@ export function deriveActionItems(input: {
         o.transferStatus === 'pending' &&
         o.trackingStatus === 'delivered' &&
         !o.receivedConfirmedAt &&
-        o.refundStatus !== 'pending'
+        !['pending', 'escalated', 'failed'].includes(o.refundStatus ?? '')
       ) {
         items.push({
           id: `confirm:${o.id}`,
