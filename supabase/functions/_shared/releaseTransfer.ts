@@ -9,6 +9,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import Stripe from 'npm:stripe@17';
 import { notifyUser } from './notify.ts';
+import { disputeBlocksPayout } from './dispute.ts';
 import { refundHoldReason } from './refundHold.ts';
 
 export type ReleasedBy = 'buyer_confirmed' | 'auto_release' | 'admin' | 'delivery_timeout';
@@ -33,8 +34,8 @@ export async function releaseTransfer(
   if (order.transfer_status !== 'pending') {
     return { ok: false, error: 'This order is not awaiting a transfer.' };
   }
-  if (order.dispute_status) {
-    return { ok: false, error: 'This order has an open dispute — funds are held pending resolution.' };
+  if (disputeBlocksPayout(order.dispute_status)) {
+    return { ok: false, error: 'A card dispute on this order means the payment is on hold.' };
   }
   if (!order.stripe_payment_intent_id) {
     return { ok: false, error: 'This order has no payment on file.' };

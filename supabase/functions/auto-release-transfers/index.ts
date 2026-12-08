@@ -12,6 +12,7 @@ import { corsHeaders } from '../_shared/cors.ts';
 import { notifyUser } from '../_shared/notify.ts';
 import { releaseTransfer } from '../_shared/releaseTransfer.ts';
 import { refundHoldReason } from '../_shared/refundHold.ts';
+import { NO_BLOCKING_DISPUTE_FILTER } from '../_shared/dispute.ts';
 
 const REMINDER_DAYS = 11;
 const RELEASE_DAYS = 14;
@@ -66,8 +67,9 @@ Deno.serve(async (req) => {
       .select('id, buyer_id, transfer_status, dispute_status, order_deliveries!inner(shipped_at, release_reminder_sent_at)')
       .eq('status', 'paid')
       .eq('transfer_status', 'pending')
-      .is('dispute_status', null)
+      .or(NO_BLOCKING_DISPUTE_FILTER)
       .lte('order_deliveries.shipped_at', reminderCutoff)
+      .gt('order_deliveries.shipped_at', releaseCutoff)
       .is('order_deliveries.release_reminder_sent_at', null);
     if (reminderFetchError) {
       console.error('Failed to fetch orders due for reminder', reminderFetchError);
@@ -98,7 +100,7 @@ Deno.serve(async (req) => {
       )
       .eq('status', 'paid')
       .eq('transfer_status', 'pending')
-      .is('dispute_status', null)
+      .or(NO_BLOCKING_DISPUTE_FILTER)
       .lte('order_deliveries.shipped_at', releaseCutoff);
     if (releaseFetchError) {
       console.error('Failed to fetch orders due for release', releaseFetchError);
@@ -120,7 +122,7 @@ Deno.serve(async (req) => {
       )
       .eq('status', 'paid')
       .eq('transfer_status', 'pending')
-      .is('dispute_status', null)
+      .or(NO_BLOCKING_DISPUTE_FILTER)
       .lte('order_deliveries.delivered_at', deliveredReleaseCutoff);
     if (deliveredFetchError) {
       console.error('Failed to fetch orders due for delivered-release', deliveredFetchError);

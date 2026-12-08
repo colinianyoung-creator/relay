@@ -193,8 +193,10 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
         <p className="mt-3">
           If a payment is disputed with a card provider or bank (a chargeback), that provider
           decides the outcome. Relay will cooperate with Stripe's dispute process, and a payment
-          still being held stays on hold. We'd rather you never need any of this — message first,
-          and be precise about condition before you pay.
+          still being held stays on hold while the dispute is open. If it's decided in the
+          seller's favour, the release rules in section 5 apply again; if not, the payment isn't
+          released to the seller. We'd rather you never need any of this — message first, and be
+          precise about condition before you pay.
         </p>
       </>
     ),

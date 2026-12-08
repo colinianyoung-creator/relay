@@ -154,13 +154,14 @@ const SECTIONS: FaqSection[] = [
             <ul className="mt-2 list-disc space-y-1 pl-5">
               <li>you confirm the item has arrived (paid out immediately), or</li>
               <li>
-                48 hours after the seller marks a courier delivery as delivered, if you haven't
-                responded, or
+                48 hours after the seller marks a courier or freight order as delivered, if you
+                haven't responded, or
               </li>
-              <li>14 days at the latest, whichever comes first.</li>
+              <li>14 days after the seller marks the order as shipped, whichever comes first.</li>
             </ul>
             <p className="mt-2">
-              Buyers get a reminder email on day 11, so nothing is released as a surprise.
+              A refund request or a card dispute can hold the payment for longer. Before the 14-day
+              release, buyers get a reminder email on day 11.
             </p>
           </>
         ),
