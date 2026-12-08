@@ -77,12 +77,17 @@ export async function releaseTransfer(
 
     const sellerAmountMinor = Math.round((Number(order.amount) - Number(order.platform_fee_amount)) * 100);
 
-    const transfer = await stripe.transfers.create({
-      amount: sellerAmountMinor,
-      currency: order.currency.toLowerCase(),
-      destination: seller.stripe_connect_account_id,
-      source_transaction: chargeId,
-    });
+    // The idempotency key means two releases of one order running at once
+    // (or a retry within 24 hours) get the same transfer, not a second one.
+    const transfer = await stripe.transfers.create(
+      {
+        amount: sellerAmountMinor,
+        currency: order.currency.toLowerCase(),
+        destination: seller.stripe_connect_account_id,
+        source_transaction: chargeId,
+      },
+      { idempotencyKey: `release-${order.id}` },
+    );
 
     await supabase
       .from('orders')

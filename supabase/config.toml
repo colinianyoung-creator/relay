@@ -382,6 +382,11 @@ inspector_port = 8083
 # The Deno major version to use.
 deno_version = 2
 
+# Called by the hourly pg_cron job, which has no login token. The function
+# itself refuses any request without the x-cron-secret header.
+[functions.auto-release-transfers]
+verify_jwt = false
+
 [functions.stripe-webhook]
 # Stripe calls this directly with its own signature header, not a Supabase
 # user JWT — verifying that signature happens inside the function itself.
