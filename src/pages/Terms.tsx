@@ -116,11 +116,25 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
         <p>
           Where a seller has completed payouts setup, buyers may pay in-app via Stripe Checkout.
           Relay never sees or stores your card details. Your payment is processed by Stripe and
-          held in Relay's own Stripe account (not the seller's, and not a separate escrow) until
-          the buyer confirms receipt of the item, or for up to 14 days after the seller marks it
-          shipped if the buyer doesn't respond, at which point Stripe transfers the payment (minus
-          Relay's commission) to the seller's own connected account. This hold exists to reduce the
-          risk of a buyer paying for an item that's never sent.
+          held in Relay's own Stripe account (not the seller's, and not a separate escrow). This
+          hold exists to reduce the risk of a buyer paying for an item that's never sent.
+        </p>
+        <p className="mt-3">
+          The payment (minus Relay's commission) is transferred to the seller's own connected
+          Stripe account at the earliest of:
+        </p>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          <li>the buyer confirming receipt, including by scanning the seller's handover code</li>
+          <li>
+            48 hours after the seller marks a courier or freight order as delivered, giving a
+            tracking reference
+          </li>
+          <li>14 days after the seller marks the order as shipped</li>
+        </ul>
+        <p className="mt-3">
+          The 48-hour and 14-day releases happen without the buyer doing anything, so if something
+          is wrong, request a refund before then. A refund request or a card dispute can keep the
+          payment on hold (see section 7).
         </p>
         <p className="mt-3">
           All payments for priced items are made through Relay's checkout, so both sides are
@@ -147,11 +161,26 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
       <>
         <p>
           A buyer can request a refund through Relay at any time while the payment is still being
-          held, and for 30 days after it has been released to the seller. A request needs the
-          seller's approval. If it is declined, or the seller hasn't responded within 5 days, the
-          buyer can escalate it to Relay for review. A payment still being held isn't released
-          automatically while a request is open or under review, or for 7 days after a decline. Where the seller
-          has already withdrawn the funds, Relay may not be able to complete a refund.
+          held, and for 30 days after it has been released to the seller. The seller can approve
+          it, decline it, or ask for the item to be returned first. If the seller declines, or
+          hasn't responded within 5 days, the buyer can escalate the request to Relay.
+        </p>
+        <p className="mt-3">
+          A payment still being held isn't released automatically while a request is open or
+          under review, or for 7 days after a decline. A buyer who confirms receipt after a
+          decline releases the payment straight away.
+        </p>
+        <p className="mt-3">
+          When a request is escalated, Relay reviews it and decides whether to refund the buyer.
+          Relay may also refund an order without a request, for example where the item is never
+          sent. By selling through Relay's checkout, you agree that Relay can make these refunds,
+          including by taking back a payment already transferred to your Stripe account. Where
+          the money has already left that account, Relay may not be able to complete a refund.
+        </p>
+        <p className="mt-3">
+          Relay's decision settles what happens to the payment through Relay. It doesn't affect
+          your legal rights, including your right to go to court or to dispute a charge with your
+          card provider or bank.
         </p>
         <p className="mt-3">
           Separately from that, many sales on Relay are private sales between individuals.
@@ -162,10 +191,10 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           and cancellation rights.
         </p>
         <p className="mt-3">
-          If an in-app payment is disputed (e.g. a Stripe chargeback), Relay will cooperate with
-          Stripe's dispute process but is not itself an arbiter of the underlying disagreement
-          between buyer and seller. We'd rather you never need this — message first, and be
-          precise about condition before you pay.
+          If a payment is disputed with a card provider or bank (a chargeback), that provider
+          decides the outcome. Relay will cooperate with Stripe's dispute process, and a payment
+          still being held stays on hold. We'd rather you never need any of this — message first,
+          and be precise about condition before you pay.
         </p>
       </>
     ),
