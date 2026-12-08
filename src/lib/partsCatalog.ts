@@ -4,8 +4,9 @@ import type { Sport } from '@/types';
  * Consumables and parts for the Maintenance & Consumables Hub.
  *
  * To turn a card into an affiliate link, paste your tracked URL into its
- * `affiliateUrl`. Left empty, the card falls back to a plain retailer search
- * for `searchQuery`, which earns nothing and is not labelled as affiliate.
+ * `affiliateUrl`. Left empty, the card falls back to a search for
+ * `searchQuery`: on Amazon with your tag if AMAZON_ASSOCIATE_TAG is set,
+ * otherwise a plain web search that earns nothing.
  * Edit this file and redeploy; there's no admin screen for it yet.
  *
  * Descriptions are deliberately generic (no sizes, pressures or prices) —
@@ -14,9 +15,28 @@ import type { Sport } from '@/types';
 
 export type PartsGroupId = 'court' | 'racing' | 'handcycle';
 
+/** Your Amazon.co.uk Associates tag, e.g. 'something-21'. Empty = not joined. */
+export const AMAZON_ASSOCIATE_TAG: string = '';
+
+export const PART_TYPES = [
+  { id: 'tyres', label: 'Tyres' },
+  { id: 'tubes', label: 'Inner tubes' },
+  { id: 'bearings', label: 'Bearings' },
+  { id: 'grip', label: 'Grips and rims' },
+  { id: 'drivetrain', label: 'Drivetrain' },
+] as const;
+
+export type PartTypeId = (typeof PART_TYPES)[number]['id'];
+
+export const WHEEL_SIZES = ['20 inch', '24 inch', '25 inch', '26 inch', '700c'];
+
+/** Part types where the wheel size belongs in the retailer search. */
+const SIZED_TYPES: PartTypeId[] = ['tyres', 'tubes'];
+
 export interface PartProduct {
   id: string;
   name: string;
+  type: PartTypeId;
   brand?: string;
   blurb: string;
   /** Wear and fit note shown on the card. */
@@ -45,6 +65,7 @@ export const PARTS_GROUPS: PartsGroup[] = [
     products: [
       {
         id: 'court-schwalbe-right-run',
+        type: 'tyres',
         name: 'Schwalbe Right Run tyres',
         brand: 'Schwalbe',
         blurb: 'A widely used wheelchair tyre for everyday and sports chairs.',
@@ -54,14 +75,16 @@ export const PARTS_GROUPS: PartsGroup[] = [
       },
       {
         id: 'court-inner-tubes',
+        type: 'tubes',
         name: 'Inner tubes',
         blurb: 'Spare tubes for the day a tyre goes flat mid-session.',
         check: 'Check the tube size and valve type (Schrader or Presta) match your rim.',
         affiliateUrl: '',
-        searchQuery: '24 inch wheelchair inner tube',
+        searchQuery: 'wheelchair inner tube',
       },
       {
         id: 'court-wheel-bearings',
+        type: 'bearings',
         name: 'Wheel bearings',
         blurb: 'Sealed bearings for main wheels and castors. A rough or noisy wheel is the usual sign.',
         check: 'Measure the bearing bore and outer diameter, or read them off the old one.',
@@ -70,6 +93,7 @@ export const PARTS_GROUPS: PartsGroup[] = [
       },
       {
         id: 'court-pushrim-covers',
+        type: 'grip',
         name: 'Push-rim covers',
         blurb: 'Grippy covers that protect hands and give you traction when wet.',
         check: 'Pick the cover that matches your push-rim diameter.',
@@ -86,6 +110,7 @@ export const PARTS_GROUPS: PartsGroup[] = [
     products: [
       {
         id: 'racing-tyres',
+        type: 'tyres',
         name: 'Racing wheelchair tyres',
         blurb: 'Narrow, high-pressure tyres for track and road.',
         check: 'Check whether your wheels take clincher or tubular tyres before ordering.',
@@ -94,6 +119,7 @@ export const PARTS_GROUPS: PartsGroup[] = [
       },
       {
         id: 'racing-inner-tubes',
+        type: 'tubes',
         name: 'High-pressure inner tubes',
         blurb: 'Light tubes with a long valve for deep-section wheels.',
         check: 'Match the wheel diameter and tyre width, and make sure the valve is long enough for your rim.',
@@ -102,6 +128,7 @@ export const PARTS_GROUPS: PartsGroup[] = [
       },
       {
         id: 'racing-bearings',
+        type: 'bearings',
         name: 'Wheel bearings',
         blurb: 'Low-friction sealed bearings for the hubs.',
         check: 'Measure the bore and outer diameter, or read them off the old one.',
@@ -110,6 +137,7 @@ export const PARTS_GROUPS: PartsGroup[] = [
       },
       {
         id: 'racing-grip-tape',
+        type: 'grip',
         name: 'Push-rim grip tape and gloves',
         blurb: 'Replace worn grip tape and gloves to keep a clean, repeatable push.',
         check: 'Tape width and rim diameter vary, so measure your rim first.',
@@ -126,6 +154,7 @@ export const PARTS_GROUPS: PartsGroup[] = [
     products: [
       {
         id: 'handcycle-tyres',
+        type: 'tyres',
         name: 'Handcycle tyres',
         blurb: 'Road or all-round tyres for the front wheel and rear wheels.',
         check: 'Front and rear wheel sizes often differ. Check each sidewall.',
@@ -134,14 +163,16 @@ export const PARTS_GROUPS: PartsGroup[] = [
       },
       {
         id: 'handcycle-inner-tubes',
+        type: 'tubes',
         name: 'Inner tubes',
         blurb: 'Spares in the right size and valve type for your wheels.',
         check: 'Match size and valve (Schrader or Presta) for each wheel.',
         affiliateUrl: '',
-        searchQuery: 'bicycle inner tube 20 inch presta',
+        searchQuery: 'bicycle inner tube presta',
       },
       {
         id: 'handcycle-chain-lube',
+        type: 'drivetrain',
         name: 'Chain and chain lube',
         blurb: 'A fresh chain and regular lube keep the drivetrain quiet and efficient.',
         check: 'Check the chain speed (number of gears) before buying a new chain.',
@@ -150,6 +181,7 @@ export const PARTS_GROUPS: PartsGroup[] = [
       },
       {
         id: 'handcycle-grips',
+        type: 'grip',
         name: 'Crank grips and bar tape',
         blurb: 'Fresh grips for the hand cranks and steering when they wear smooth.',
         check: 'Check the grip diameter and whether your cranks take slide-on grips.',
@@ -165,12 +197,21 @@ export function groupForSport(sport: Sport | null | undefined): PartsGroup | nul
   return PARTS_GROUPS.find((g) => g.sports.includes(sport)) ?? null;
 }
 
-export function productHref(product: PartProduct): string {
-  return product.affiliateUrl.trim() || `https://www.google.com/search?q=${encodeURIComponent(product.searchQuery)}`;
+export function searchHref(query: string): string {
+  const q = encodeURIComponent(query);
+  return AMAZON_ASSOCIATE_TAG
+    ? `https://www.amazon.co.uk/s?k=${q}&tag=${encodeURIComponent(AMAZON_ASSOCIATE_TAG)}`
+    : `https://www.google.com/search?q=${q}`;
+}
+
+/** A wheel size is added to tyre and tube searches; a tracked link is used as it is. */
+export function productHref(product: PartProduct, size = ''): string {
+  const sized = size && SIZED_TYPES.includes(product.type) ? ` ${size}` : '';
+  return product.affiliateUrl.trim() || searchHref(product.searchQuery + sized);
 }
 
 export function isAffiliate(product: PartProduct): boolean {
-  return product.affiliateUrl.trim() !== '';
+  return product.affiliateUrl.trim() !== '' || AMAZON_ASSOCIATE_TAG !== '';
 }
 
 export function hasAnyAffiliate(): boolean {

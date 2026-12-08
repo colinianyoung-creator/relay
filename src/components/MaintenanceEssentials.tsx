@@ -36,6 +36,9 @@ export function MaintenanceEssentials({ sport }: { sport: Sport | null }) {
           </li>
         ))}
       </ul>
+      {group.products.some(isAffiliate) && (
+        <p className="mt-2 text-xs text-[var(--color-ink-soft)]">Affiliate links: Relay may earn a commission.</p>
+      )}
       <Link to={`/parts#${group.id}`} className="mt-3 inline-block text-sm underline hover:text-[var(--color-ink)]">
         See all {group.label.toLowerCase()} parts
       </Link>

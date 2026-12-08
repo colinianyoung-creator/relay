@@ -1,7 +1,7 @@
 import { ExternalLink } from 'lucide-react';
 import { isAffiliate, productHref, type PartProduct } from '@/lib/partsCatalog';
 
-export function PartCard({ product }: { product: PartProduct }) {
+export function PartCard({ product, size }: { product: PartProduct; size?: string }) {
   const affiliate = isAffiliate(product);
   return (
     <article className="flex flex-col rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5">
@@ -13,7 +13,7 @@ export function PartCard({ product }: { product: PartProduct }) {
         {product.check}
       </p>
       <a
-        href={productHref(product)}
+        href={productHref(product, size)}
         target="_blank"
         rel={affiliate ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}
         className="mt-4 inline-flex items-center justify-center gap-1.5 self-start rounded-full bg-[var(--color-ink)] px-4 py-2 text-sm font-medium text-white hover:bg-black"
@@ -22,6 +22,7 @@ export function PartCard({ product }: { product: PartProduct }) {
         <ExternalLink size={13} aria-hidden="true" />
         <span className="sr-only"> (opens in a new tab)</span>
       </a>
+      {affiliate && <p className="mt-2 text-xs text-[var(--color-ink-soft)]">Affiliate link</p>}
     </article>
   );
 }
