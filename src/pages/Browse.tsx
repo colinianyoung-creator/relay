@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import type { User } from '@supabase/supabase-js';
 import { SlidersHorizontal, Loader2, Ruler, BellPlus, Check, PackagePlus, BellRing } from 'lucide-react';
 import {
@@ -85,7 +85,8 @@ export function Browse() {
     ],
     [listings, bundles],
   );
-  const [query, setQuery] = useState('');
+  const [urlParams] = useSearchParams();
+  const [query, setQuery] = useState(() => (urlParams.get('q') ?? '').slice(0, 80));
   const [sport, setSport] = useState<Sport | 'all'>('all');
   const [condition, setCondition] = useState<Condition | 'all'>('all');
   const [country, setCountry] = useState<string | 'all'>('all');

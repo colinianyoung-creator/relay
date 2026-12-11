@@ -45,7 +45,15 @@ export interface PartProduct {
   affiliateUrl: string;
   /** What to search for when there's no affiliate link. */
   searchQuery: string;
+  /** A specialist UK shop that stocks this kind of part (plain link, no commission). */
+  shop?: { name: string; url: string };
+  /** What to look for among used listings on Relay. Empty = no link. */
+  relayQuery?: string;
 }
+
+const SPOKZ = { name: 'Spokz', url: 'https://www.spokz.co.uk/' };
+const DRAFT = { name: 'Draft Wheelchairs', url: 'https://www.draftwheelchairs.com/' };
+const tredz = (q: string) => ({ name: 'Tredz', url: `https://www.tredz.co.uk/search?q=${encodeURIComponent(q)}` });
 
 export interface PartsGroup {
   id: PartsGroupId;
@@ -72,6 +80,8 @@ export const PARTS_GROUPS: PartsGroup[] = [
         check: 'Match the size marked on your current tyre sidewall (for example 24 x 1).',
         affiliateUrl: '',
         searchQuery: 'Schwalbe Right Run wheelchair tyre',
+        shop: SPOKZ,
+        relayQuery: 'tyre',
       },
       {
         id: 'court-inner-tubes',
@@ -81,6 +91,8 @@ export const PARTS_GROUPS: PartsGroup[] = [
         check: 'Check the tube size and valve type (Schrader or Presta) match your rim.',
         affiliateUrl: '',
         searchQuery: 'wheelchair inner tube',
+        shop: SPOKZ,
+        relayQuery: 'tube',
       },
       {
         id: 'court-wheel-bearings',
@@ -90,6 +102,8 @@ export const PARTS_GROUPS: PartsGroup[] = [
         check: 'Measure the bearing bore and outer diameter, or read them off the old one.',
         affiliateUrl: '',
         searchQuery: 'wheelchair wheel bearings sealed',
+        shop: SPOKZ,
+        relayQuery: 'wheel',
       },
       {
         id: 'court-pushrim-covers',
@@ -99,6 +113,8 @@ export const PARTS_GROUPS: PartsGroup[] = [
         check: 'Pick the cover that matches your push-rim diameter.',
         affiliateUrl: '',
         searchQuery: 'wheelchair push rim covers grip',
+        shop: SPOKZ,
+        relayQuery: 'push rim',
       },
     ],
   },
@@ -116,15 +132,18 @@ export const PARTS_GROUPS: PartsGroup[] = [
         check: 'Check whether your wheels take clincher or tubular tyres before ordering.',
         affiliateUrl: '',
         searchQuery: 'racing wheelchair tyres',
+        shop: DRAFT,
+        relayQuery: 'racing wheel',
       },
       {
         id: 'racing-inner-tubes',
         type: 'tubes',
-        name: 'High-pressure inner tubes',
-        blurb: 'Light tubes with a long valve for deep-section wheels.',
+        name: 'Inner tubes for clincher wheels',
+        blurb: 'Light tubes with a long valve for deep-section wheels. Tubular tyres have the tube built in, so this only applies to clincher wheels.',
         check: 'Match the wheel diameter and tyre width, and make sure the valve is long enough for your rim.',
         affiliateUrl: '',
         searchQuery: 'racing wheelchair inner tube presta',
+        shop: DRAFT,
       },
       {
         id: 'racing-bearings',
@@ -134,6 +153,7 @@ export const PARTS_GROUPS: PartsGroup[] = [
         check: 'Measure the bore and outer diameter, or read them off the old one.',
         affiliateUrl: '',
         searchQuery: 'racing wheelchair hub bearings',
+        shop: DRAFT,
       },
       {
         id: 'racing-grip-tape',
@@ -143,6 +163,7 @@ export const PARTS_GROUPS: PartsGroup[] = [
         check: 'Tape width and rim diameter vary, so measure your rim first.',
         affiliateUrl: '',
         searchQuery: 'racing wheelchair push rim grip tape',
+        shop: DRAFT,
       },
     ],
   },
@@ -160,6 +181,8 @@ export const PARTS_GROUPS: PartsGroup[] = [
         check: 'Front and rear wheel sizes often differ. Check each sidewall.',
         affiliateUrl: '',
         searchQuery: 'handcycle tyres',
+        shop: tredz('handcycle tyre'),
+        relayQuery: 'handcycle',
       },
       {
         id: 'handcycle-inner-tubes',
@@ -169,6 +192,8 @@ export const PARTS_GROUPS: PartsGroup[] = [
         check: 'Match size and valve (Schrader or Presta) for each wheel.',
         affiliateUrl: '',
         searchQuery: 'bicycle inner tube presta',
+        shop: tredz('inner tube'),
+        relayQuery: 'handcycle',
       },
       {
         id: 'handcycle-chain-lube',
@@ -178,6 +203,7 @@ export const PARTS_GROUPS: PartsGroup[] = [
         check: 'Check the chain speed (number of gears) before buying a new chain.',
         affiliateUrl: '',
         searchQuery: 'bicycle chain lubricant wet lube',
+        shop: tredz('chain lube'),
       },
       {
         id: 'handcycle-grips',
@@ -187,6 +213,7 @@ export const PARTS_GROUPS: PartsGroup[] = [
         check: 'Check the grip diameter and whether your cranks take slide-on grips.',
         affiliateUrl: '',
         searchQuery: 'handcycle crank grips',
+        relayQuery: 'handcycle',
       },
     ],
   },
@@ -207,7 +234,11 @@ export function searchHref(query: string): string {
 /** A wheel size is added to tyre and tube searches; a tracked link is used as it is. */
 export function productHref(product: PartProduct, size = ''): string {
   const sized = size && SIZED_TYPES.includes(product.type) ? ` ${size}` : '';
-  return product.affiliateUrl.trim() || searchHref(product.searchQuery + sized);
+  return product.affiliateUrl.trim() || product.shop?.url || searchHref(product.searchQuery + sized);
+}
+
+export function relayHref(product: PartProduct): string | null {
+  return product.relayQuery ? `/?q=${encodeURIComponent(product.relayQuery)}` : null;
 }
 
 export function isAffiliate(product: PartProduct): boolean {

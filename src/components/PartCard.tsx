@@ -1,8 +1,11 @@
 import { ExternalLink } from 'lucide-react';
-import { isAffiliate, productHref, type PartProduct } from '@/lib/partsCatalog';
+import { Link } from 'react-router-dom';
+import { isAffiliate, productHref, relayHref, type PartProduct } from '@/lib/partsCatalog';
 
 export function PartCard({ product, size }: { product: PartProduct; size?: string }) {
   const affiliate = isAffiliate(product);
+  const onRelay = relayHref(product);
+  const direct = !product.affiliateUrl.trim() && product.shop;
   return (
     <article className="flex flex-col rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5">
       <p className="text-xs uppercase tracking-wide text-[var(--color-ink-soft)]">{product.brand ?? 'Consumable'}</p>
@@ -18,10 +21,15 @@ export function PartCard({ product, size }: { product: PartProduct; size?: strin
         rel={affiliate ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}
         className="mt-4 inline-flex items-center justify-center gap-1.5 self-start rounded-full bg-[var(--color-ink)] px-4 py-2 text-sm font-medium text-white hover:bg-black"
       >
-        {affiliate ? 'View at retailer' : 'Search for it'}
+        {affiliate ? 'View at retailer' : direct ? `Find at ${product.shop!.name}` : 'Search for it'}
         <ExternalLink size={13} aria-hidden="true" />
         <span className="sr-only"> (opens in a new tab)</span>
       </a>
+      {onRelay && (
+        <Link to={onRelay} className="mt-3 text-sm underline text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]">
+          See used ones on Relay
+        </Link>
+      )}
       {affiliate && <p className="mt-2 text-xs text-[var(--color-ink-soft)]">Affiliate link</p>}
     </article>
   );
