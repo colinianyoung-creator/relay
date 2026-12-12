@@ -231,6 +231,12 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
             nothing else, and nothing about your account or listing.
           </li>
           <li>
+            <strong>YouTube (Google)</strong> — only if you press play on a video in our sport
+            guides. Nothing is loaded from YouTube until then. Once you do, YouTube receives your
+            IP address and device details, may store data on your device, and handles it under
+            Google's privacy policy.
+          </li>
+          <li>
             <strong>HMRC and other authorities</strong> — where the law requires us to report or
             disclose information.
           </li>

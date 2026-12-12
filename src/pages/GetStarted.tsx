@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { ExternalLink } from 'lucide-react';
 import { SPORT_GUIDES, type SportGuide } from '@/lib/sportGuides';
+import { VideoEmbed } from '@/components/VideoEmbed';
 
 const CARD = 'rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5';
 const BUTTON = 'rounded-full bg-[var(--color-ink)] px-4 py-2 text-sm font-medium text-white hover:bg-black';
@@ -45,6 +46,8 @@ function Guide({ guide }: { guide: SportGuide }) {
       <Link to="/start" className="text-sm underline text-[var(--color-ink-soft)]">All sports</Link>
       <h1 className="mt-3 text-3xl sm:text-4xl">{guide.name}</h1>
       <p className="mt-3 text-[var(--color-ink-soft)]">{guide.summary}</p>
+      {/* Keyed so moving to another sport starts unplayed. */}
+      {guide.video && <VideoEmbed key={guide.video.id} {...guide.video} />}
 
       <h2 className="mt-8 text-xl">What it is</h2>
       <p className="mt-2">{guide.what}</p>

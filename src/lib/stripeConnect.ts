@@ -1,7 +1,7 @@
 import {
   loadConnectAndInitialize,
   type StripeConnectInstance,
-} from '@stripe/connect-js';
+} from '@stripe/connect-js/pure';
 import { createConnectAccountSession } from '@/lib/supabaseData';
 
 // Embedded rather than a redirect to a Stripe-hosted page — the seller never

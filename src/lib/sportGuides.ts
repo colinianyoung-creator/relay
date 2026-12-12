@@ -17,6 +17,8 @@ export interface SportGuide {
   fit: string;
   findClub: { label: string; url: string }[];
   parts?: PartsGroupId;
+  /** A YouTube video that allows embedding. `id` is the part after watch?v= */
+  video?: { id: string; title: string; by: string };
 }
 
 const DISABILITY_SPORT = [
@@ -29,6 +31,7 @@ export const SPORT_GUIDES: SportGuide[] = [
   {
     id: 'basketball',
     name: 'Wheelchair basketball',
+    video: { id: '0RWvXzYKoHM', title: 'Paralympic Sports A-Z: Wheelchair basketball', by: 'Paralympic Games' },
     summary: 'A fast five-a-side team game on a standard court.',
     what: 'Five a side on a standard basketball court, with the hoop at the usual height. You push and dribble: after two pushes you need to bounce, pass or shoot.',
     who: 'People with a lower-limb impairment, and in many UK clubs non-disabled players too. For competition each player gets a points rating based on how their impairment affects movement, and the five on court share a points limit.',
@@ -46,6 +49,7 @@ export const SPORT_GUIDES: SportGuide[] = [
   {
     id: 'rugby',
     name: 'Wheelchair rugby',
+    video: { id: 'tSzFmlWgVsM', title: 'Paralympic Sports A-Z: Wheelchair Rugby', by: 'Paralympic Games' },
     summary: 'A full-contact, mixed team game played indoors.',
     what: 'Four a side on a basketball court with a ball like a volleyball. You score by carrying it over the goal line. Chairs are allowed to hit each other, and the ball has to be bounced or passed every ten seconds.',
     who: 'The competitive game is for people with impairments affecting both arms and legs, such as some spinal cord injuries, limb differences or neurological conditions. Clubs can tell you whether you are likely to be eligible.',
@@ -63,6 +67,7 @@ export const SPORT_GUIDES: SportGuide[] = [
   {
     id: 'racing',
     name: 'Wheelchair racing',
+    video: { id: '2DcNY6WRZ5c', title: 'Racing Wheelchair Techniques', by: 'Dare2tri' },
     summary: 'Track and road racing in a three-wheeled chair.',
     what: 'Races run from sprints on the track to marathons on the road, in a long, low, three-wheeled chair.',
     who: 'People with a range of impairments, including spinal cord injury, limb loss and cerebral palsy. Athletes are grouped into classes for competition.',
@@ -80,6 +85,7 @@ export const SPORT_GUIDES: SportGuide[] = [
   {
     id: 'handcycling',
     name: 'Handcycling',
+    video: { id: '1NjjGWcBoxs', title: 'Introduction to the Handcycle', by: 'British Cycling' },
     summary: 'Cycling powered by your arms, for leisure or racing.',
     what: 'A three-wheeled cycle you pedal with hand cranks. People use it for leisure rides, fitness, road races and time trials.',
     who: 'Anyone who cannot use, or prefers not to use, their legs for cycling, provided their arms and shoulders can do the work.',
@@ -97,6 +103,7 @@ export const SPORT_GUIDES: SportGuide[] = [
   {
     id: 'boccia',
     name: 'Boccia',
+    video: { id: 'eYXL_782-Lo', title: 'Paralympic Sports A-Z: Boccia', by: 'Paralympic Games' },
     summary: 'A precision ball game played seated, indoors.',
     what: 'Players throw, roll or kick red and blue balls to get them closest to a white target ball, the jack. It is played one against one, in pairs or in teams.',
     who: 'Recreationally, almost anyone. Paralympic competition is for people with severe impairments affecting movement, and some players use a ramp with an assistant.',
@@ -111,6 +118,7 @@ export const SPORT_GUIDES: SportGuide[] = [
   {
     id: 'tennis',
     name: 'Wheelchair tennis',
+    video: { id: 'uKTdxygcat4', title: 'Paralympic Sports A-Z: Wheelchair Tennis', by: 'Paralympic Games' },
     summary: 'Tennis on a normal court, with two bounces allowed.',
     what: 'The court, net and rackets are the same as in standing tennis. The ball may bounce twice, as long as the first bounce is in court. You can play with wheelchair or standing players.',
     who: 'People with a physical impairment. Competition has open and quad divisions.',
@@ -127,6 +135,7 @@ export const SPORT_GUIDES: SportGuide[] = [
   {
     id: 'swimming',
     name: 'Para-swimming',
+    video: { id: 'UBwvL9yOgu0', title: 'Paralympic Sport A-Z: Swimming', by: 'Paralympic Games' },
     summary: 'Swimming for fitness or competition, with classes for different impairments.',
     what: 'The same strokes and pools as other swimming. For competition, swimmers are placed in classes according to how their impairment affects each stroke.',
     who: 'Swimmers with physical, visual or intellectual impairments. Many mainstream swimming clubs welcome disabled swimmers.',
