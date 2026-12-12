@@ -7,7 +7,7 @@ const DISMISS_KEY = 'relay-promo-banner-dismissed';
 // A count of "99 of 100 left" just advertises that almost nobody has joined, so it only appears once the promo has real take-up.
 const SHOW_COUNT_FROM = 10;
 
-/** Site-wide launch-promo banner: "first 100 sellers list free". Hides itself once the promo is fully claimed or the viewer's dismissed it. */
+/** Site-wide launch-promo banner: "first 100 sellers get one free listing". Hides itself once the promo is fully claimed or the viewer's dismissed it. */
 export function PromoBanner() {
   const [claimed, setClaimed] = useState<number | null>(null);
   const [dismissed, setDismissed] = useState(() => {
@@ -40,7 +40,7 @@ export function PromoBanner() {
     <div className="bg-[var(--color-ink)] text-white">
       <div className="mx-auto flex max-w-6xl items-center justify-center gap-3 px-4 py-2 text-xs sm:px-6 sm:py-2.5 sm:text-sm">
         <p className="text-center">
-          <span className="font-medium">First 100 sellers list free</span> — use code{' '}
+          <span className="font-medium">First 100 sellers get one free listing</span> — use code{' '}
           <span className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-xs tracking-wide">
             {LAUNCH_PROMO_CODE}
           </span>{' '}

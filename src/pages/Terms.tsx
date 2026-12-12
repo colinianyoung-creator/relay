@@ -92,6 +92,11 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           you create the listing. Free/donation listings and club gear lots are not charged.
         </p>
         <p className="mt-3">
+          <strong>Launch offer.</strong> The first 100 sellers to use the code RELAY100 each get one
+          listing without the £{LISTING_FEE_GBP} fee. One claim per person. Commission and other
+          fees still apply. We may end the offer at any time for people who haven't claimed it.
+        </p>
+        <p className="mt-3">
           If a seller has payouts enabled and a buyer pays through Relay's in-app checkout, Relay
           takes a <strong>{PLATFORM_FEE_PERCENT}% commission</strong> on the sale price (capped at
           £150 per sale), deducted from the seller's payout.
@@ -202,7 +207,47 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     ),
   },
   {
-    title: '8. Seller payouts',
+    title: '8. Offers and custom orders',
+    body: (
+      <p>
+        Buyers and sellers can make, counter, accept or decline offers, and sellers can send a
+        custom order. Neither an accepted offer nor a custom order reserves the item or charges
+        anyone. The sale is made when the buyer pays. Until then either side may change their
+        mind, and the item may sell to someone else.
+      </p>
+    ),
+  },
+  {
+    title: '9. Messages, reviews and reports',
+    body: (
+      <>
+        <p>
+          Be honest and respectful. Don't harass, discriminate, send spam, ask anyone to pay
+          outside Relay, or post other people's personal details. Reviews must reflect a real
+          order.
+        </p>
+        <p className="mt-3">
+          You can report a listing that breaks these terms. We may remove content or suspend
+          accounts that break these rules; email help@relayadaptive.com if you think we got it
+          wrong.
+        </p>
+      </>
+    ),
+  },
+  {
+    title: '10. Your content',
+    body: (
+      <p>
+        You keep ownership of your photos and text. You give Relay a free, non-exclusive,
+        worldwide licence to host, resize and display them only to show your listing and profile,
+        including in emails and link previews about them. We won't use them to promote Relay. The
+        licence ends when you delete them, except where we need a record for an order or a legal
+        duty.
+      </p>
+    ),
+  },
+  {
+    title: '11. Seller payouts',
     body: (
       <p>
         Accepting in-app payment requires completing identity and bank verification directly
@@ -212,7 +257,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     ),
   },
   {
-    title: '9. Account suspension',
+    title: '12. Account suspension',
     body: (
       <p>
         Relay may suspend or close an account that breaches these terms, misuses the platform, or
@@ -222,7 +267,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     ),
   },
   {
-    title: '10. Liability',
+    title: '13. Liability',
     body: (
       <p>
         Relay is an introductory peer-to-peer marketplace and payment facilitator, and provides
@@ -237,7 +282,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     ),
   },
   {
-    title: '11. Changes to these terms',
+    title: '14. Changes to these terms',
     body: (
       <p>
         We may update these terms as Relay's features change. Material changes will be flagged
@@ -246,7 +291,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     ),
   },
   {
-    title: '12. Governing law',
+    title: '15. Governing law',
     body: (
       <p>
         These terms are governed by the law of England and Wales, without prejudice to any
@@ -256,7 +301,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     ),
   },
   {
-    title: '13. Contact',
+    title: '16. Contact',
     body: <p>Questions about these terms: help@relayadaptive.com</p>,
   },
 ];

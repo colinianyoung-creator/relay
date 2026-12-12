@@ -567,7 +567,7 @@ const SECTIONS: FaqSection[] = [
               This doesn't limit anything the law doesn't allow us to limit, such as liability for
               fraud, or for death or personal injury caused by our own negligence, and it doesn't
               affect your legal rights as a buyer, including against a seller acting as a business.
-              See section 10 of the{' '}
+              See section 13 of the{' '}
               <Link to="/terms" className="underline hover:text-[var(--color-ink)]">
                 Terms
               </Link>

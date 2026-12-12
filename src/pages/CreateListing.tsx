@@ -229,7 +229,7 @@ export function CreateListing() {
         </p>
         {promoApplied && (
           <p className="mt-2 text-sm font-medium text-[var(--color-moss-dark)]">
-            Posting fee waived — you're one of our first 100 sellers.
+            Posting fee waived — that was your free listing as one of our first 100 sellers.
           </p>
         )}
         <div className="mt-6 flex justify-center gap-3">
@@ -278,7 +278,7 @@ export function CreateListing() {
       if (ok) {
         setPromoApplied(true);
       } else {
-        setPromoError("That code's expired, already fully claimed, or isn't valid.");
+        setPromoError("That code isn't valid, has been fully claimed, or you've already used your free listing.");
       }
     } catch (err) {
       setPromoError(err instanceof Error ? err.message : 'Could not check that code.');
@@ -380,7 +380,10 @@ export function CreateListing() {
       );
       window.location.href = url;
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Something went wrong.');
+      // Database errors aren't Error instances, so read the message directly.
+      const message = (err as { message?: string })?.message ?? 'Something went wrong.';
+      if (message.includes('free listing')) setPromoApplied(false);
+      setSubmitError(message);
       setSubmitting(false);
     }
   }

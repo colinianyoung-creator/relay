@@ -58,6 +58,18 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
             when a matching listing appears.
           </li>
           <li>
+            <strong>Fit alerts:</strong> the sport, seat-width range and wheel camber you ask us
+            to look out for, and which listings we've matched to you.
+          </li>
+          <li>
+            <strong>Things you save or submit:</strong> favourite listings, wanted posts, reviews
+            you write, listings you report, and any promo code you use.
+          </li>
+          <li>
+            <strong>Admin records:</strong> if our team takes action on your account, listings or
+            orders, we keep a log of what was done.
+          </li>
+          <li>
             <strong>Consent records:</strong> when you agreed to our Terms, and when you
             consented to us storing health-related fit profile details, with the version of this
             policy you saw.
@@ -123,7 +135,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           </li>
           <li>
             <strong>Emails about your activity</strong> (messages, offers, orders, refunds) and
-            <strong> saved-search alerts</strong> you set up: necessary to perform our contract
+            <strong> saved-search and fit alerts</strong> you set up: necessary to perform our contract
             with you.
           </li>
           <li>
@@ -214,7 +226,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           </li>
           <li>
             <strong>Open-Meteo</strong> — a place-name lookup that suggests towns and cities as you
-            type in a "Town or city" field when listing equipment. Your browser sends it the text
+            type in a "Town or city" field, when browsing or when listing equipment or club gear. Your browser sends it the text
             you have typed in that field, and, as with any web request, your IP address. We send
             nothing else, and nothing about your account or listing.
           </li>
@@ -275,7 +287,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           <li>
             <strong>Orders, payments and fee records:</strong> six years from the end of the
             financial year they relate to, because tax and accounting law requires us to keep
-            them.
+            them. Listing fee payments are also recorded by Stripe, even if you delete the listing.
           </li>
           <li>
             <strong>Consent records:</strong> for as long as your account exists, so we can show
@@ -312,7 +324,9 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
         Relay uses your browser's local storage to keep you signed in, remember small settings
         (like recent searches and a dismissed banner), and, if installed as an app, to cache the
         app shell for offline use. These are needed for the site to work as you'd expect. We don't
-        use advertising or tracking cookies. To understand how Relay is used we count page views
+        use advertising or tracking cookies. When you pay,
+        or set up and manage payouts, Stripe's pages and on-screen forms set their own cookies,
+        mainly to prevent fraud; see Stripe's privacy and cookie policies. To understand how Relay is used we count page views
         and referrers with Vercel Web Analytics, which sets no cookies, stores nothing on your
         device and doesn't follow you across sites; it never counts your account, checkout or
         admin pages.

@@ -5,8 +5,8 @@ import type { FitProfile } from '@/types';
 // Bump these when the wording of the Terms / Privacy Policy changes in a way
 // that matters, and shown dates follow. Each consent row records the version
 // the person actually saw.
-export const TERMS_VERSION = '2026-11-29';
-export const PRIVACY_VERSION = '2026-11-29';
+export const TERMS_VERSION = '2026-12-12';
+export const PRIVACY_VERSION = '2026-12-12';
 // Wording of the ownership & safety declaration sellers tick when listing
 // (src/components/LegalDeclaration.tsx). Bump when that wording changes.
 export const LEGAL_DECLARATION_VERSION = '2026-11-29.3';
