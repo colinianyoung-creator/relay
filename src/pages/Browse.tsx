@@ -87,7 +87,9 @@ export function Browse() {
   );
   const [urlParams] = useSearchParams();
   const [query, setQuery] = useState(() => (urlParams.get('q') ?? '').slice(0, 80));
-  const [sport, setSport] = useState<Sport | 'all'>('all');
+  const [sport, setSport] = useState<Sport | 'all'>(
+    () => SPORTS.find((s) => s.id === urlParams.get('sport'))?.id ?? 'all',
+  );
   const [condition, setCondition] = useState<Condition | 'all'>('all');
   const [country, setCountry] = useState<string | 'all'>('all');
   const [place, setPlace] = useState('');

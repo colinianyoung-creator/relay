@@ -36,12 +36,15 @@ export function Nav() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-8 text-sm font-medium text-[var(--color-ink-soft)] sm:flex">
+        <nav className="hidden items-center gap-6 whitespace-nowrap text-sm font-medium text-[var(--color-ink-soft)] lg:flex">
           <NavLink to="/" end className={({ isActive }) => (isActive ? 'text-[var(--color-ink)]' : 'hover:text-[var(--color-ink)]')}>
             Browse
           </NavLink>
           <NavLink to="/club-gear" className={({ isActive }) => (isActive ? 'text-[var(--color-ink)]' : 'hover:text-[var(--color-ink)]')}>
             Club Gear
+          </NavLink>
+          <NavLink to="/start" className={({ isActive }) => (isActive ? 'text-[var(--color-ink)]' : 'hover:text-[var(--color-ink)]')}>
+            Get started
           </NavLink>
           <NavLink to="/parts" className={({ isActive }) => (isActive ? 'text-[var(--color-ink)]' : 'hover:text-[var(--color-ink)]')}>
             Parts
@@ -128,7 +131,7 @@ export function Nav() {
             onClick={() => setMenuOpen((v) => !v)}
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--color-line)] text-[var(--color-ink)] sm:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--color-line)] text-[var(--color-ink)] lg:hidden"
           >
             {menuOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
@@ -136,10 +139,11 @@ export function Nav() {
       </div>
 
       {menuOpen && (
-        <nav className="border-t border-[var(--color-line)] bg-[var(--color-paper)] px-4 pb-4 pt-2 sm:hidden">
+        <nav className="border-t border-[var(--color-line)] bg-[var(--color-paper)] px-4 pb-4 pt-2 lg:hidden">
           {[
             { to: '/', label: 'Browse', end: true },
             { to: '/club-gear', label: 'Club Gear' },
+            { to: '/start', label: 'Get started' },
             { to: '/parts', label: 'Parts' },
             { to: '/how-it-works', label: 'How it works' },
             { to: '/about', label: 'About' },
