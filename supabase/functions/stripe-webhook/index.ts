@@ -6,8 +6,9 @@
 // real payment, so this webhook is what actually flips state.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import Stripe from 'npm:stripe@17';
-import { sendEmail, formatMoney, SITE_URL, wrapEmailBody } from '../_shared/email.ts';
+import { escapeHtml, sendEmail, formatMoney, SITE_URL, wrapEmailBody } from '../_shared/email.ts';
 import { notifyUser } from '../_shared/notify.ts';
+import { notifyDispute } from '../_shared/disputeEmails.ts';
 import { listingMatchesSearch, type SavedSearch } from '../_shared/matchSearch.ts';
 import { prepareFitAlerts } from '../_shared/fitAlerts.ts';
 
@@ -55,7 +56,7 @@ async function notifyMatchingSearches(
       const items = matched
         .map((l) => {
           const link = l.bundle_id ? `${SITE_URL}/club-gear/${l.bundle_id}` : `${SITE_URL}/listing/${l.id}`;
-          return `<li><a href="${link}">${l.title}</a> — ${formatMoney(l.price ?? 0, l.currency)}, ${l.location}</li>`;
+          return `<li><a href="${link}">${escapeHtml(l.title)}</a> — ${formatMoney(l.price ?? 0, l.currency)}, ${escapeHtml(l.location ?? '')}</li>`;
         })
         .join('');
       await notifyUser(
@@ -146,9 +147,9 @@ async function sendOrderEmails(
         subject: `Order confirmed — ${itemLabel}`,
         html: wrapEmailBody({
           bodyHtml: `
-            <p style="margin: 0 0 12px;">Hi ${buyerName},</p>
-            <p style="margin: 0 0 12px;">Your payment of <strong>${paidStr}</strong>${paidBreakdown} for "<strong>${itemLabel}</strong>" from ${sellerName} is confirmed.</p>
-            <p style="margin: 0;">Relay doesn't arrange shipping or collection — sort the details directly with ${sellerName} via Relay messages.</p>
+            <p style="margin: 0 0 12px;">Hi ${escapeHtml(buyerName)},</p>
+            <p style="margin: 0 0 12px;">Your payment of <strong>${paidStr}</strong>${paidBreakdown} for "<strong>${escapeHtml(itemLabel)}</strong>" from ${escapeHtml(sellerName)} is confirmed.</p>
+            <p style="margin: 0;">Relay doesn't arrange shipping or collection — sort the details directly with ${escapeHtml(sellerName)} via Relay messages.</p>
           `,
           ctaLabel: 'View it on Relay',
           ctaUrl: buyerLink,
@@ -164,8 +165,8 @@ async function sendOrderEmails(
         subject: `You've made a sale on Relay — ${itemLabel}`,
         html: wrapEmailBody({
           bodyHtml: `
-            <p style="margin: 0 0 12px;">Hi ${sellerName},</p>
-            <p style="margin: 0 0 12px;">${buyerName} just bought "<strong>${itemLabel}</strong>" for ${amountStr}.</p>
+            <p style="margin: 0 0 12px;">Hi ${escapeHtml(sellerName)},</p>
+            <p style="margin: 0 0 12px;">${escapeHtml(buyerName)} just bought "<strong>${escapeHtml(itemLabel)}</strong>" for ${amountStr}.</p>
             <p style="margin: 0;">Your payout, after Relay's platform fee, is <strong>${payoutStr}</strong>. Relay holds this until your buyer confirms receipt (or 14 days after you mark it shipped, whichever comes first) — then it's sent straight to your connected account.</p>
           `,
           ctaLabel: 'View in your account',
@@ -456,14 +457,33 @@ Deno.serve(async (req) => {
         Deno.env.get('SUPABASE_URL')!,
         Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
       );
-      const { error } = await supabase
+      // Only rows whose status actually changes come back, so a redelivered
+      // event doesn't email everyone a second time.
+      const { data: changed, error } = await supabase
         .from('orders')
         .update({
           disputed_at: new Date(dispute.created * 1000).toISOString(),
           dispute_status: dispute.status,
         })
-        .eq('stripe_payment_intent_id', paymentIntentId);
+        .eq('stripe_payment_intent_id', paymentIntentId)
+        .or(`dispute_status.is.null,dispute_status.neq.${dispute.status}`)
+        .select('id, seller_id, transfer_status');
       if (error) console.error('Failed to record dispute', error);
+
+      for (const order of changed ?? []) {
+        await notifyDispute(
+          supabase,
+          order,
+          {
+            status: dispute.status,
+            reason: dispute.reason,
+            amount: dispute.amount,
+            currency: dispute.currency,
+            evidenceDueBy: dispute.evidence_details?.due_by ?? null,
+          },
+          event.type === 'charge.dispute.closed',
+        );
+      }
     }
   }
 

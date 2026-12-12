@@ -4,6 +4,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';
 import { notifyUser } from '../_shared/notify.ts';
+import { escapeHtml } from '../_shared/email.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -85,7 +86,7 @@ Deno.serve(async (req) => {
       supabase,
       request.buyer_id,
       "Relay reviewed your refund escalation",
-      `<p>Relay's team has reviewed your escalated refund request and won't be issuing a refund for this order.${note ? ` ${note}` : ''}</p>`,
+      `<p>Relay's team has reviewed your escalated refund request and won't be issuing a refund for this order.${note ? ` ${escapeHtml(String(note))}` : ''}</p>`,
     );
 
     return new Response(JSON.stringify({ status: 'dismissed' }), {

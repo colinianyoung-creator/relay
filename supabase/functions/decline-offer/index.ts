@@ -4,6 +4,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';
 import { notifyUser } from '../_shared/notify.ts';
+import { escapeHtml } from '../_shared/email.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -86,7 +87,7 @@ Deno.serve(async (req) => {
       supabase,
       otherId,
       `Your offer on ${listingTitle} was declined`,
-      `<p>Your offer on "${listingTitle}" was declined.</p>`,
+      `<p>Your offer on "${escapeHtml(listingTitle)}" was declined.</p>`,
     );
 
     return new Response(JSON.stringify({ ok: true }), {

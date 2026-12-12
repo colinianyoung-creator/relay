@@ -5,6 +5,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';
 import { notifyUser } from '../_shared/notify.ts';
+import { escapeHtml } from '../_shared/email.ts';
 
 const PLATFORM_FEE_PERCENT = 5;
 // Uncapped, 5% on a club gear liquidation (10-15 chairs at once, see
@@ -165,7 +166,7 @@ Deno.serve(async (req) => {
       supabase,
       otherId,
       `Your offer on ${listing.title} was accepted`,
-      `<p>Your offer on "${listing.title}" was accepted — check your Offers tab for next steps.</p>`,
+      `<p>Your offer on "${escapeHtml(listing.title)}" was accepted — check your Offers tab for next steps.</p>`,
     );
 
     return new Response(JSON.stringify({ orderId: order.id }), {

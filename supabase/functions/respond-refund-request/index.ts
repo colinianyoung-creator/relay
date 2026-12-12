@@ -7,6 +7,7 @@ import Stripe from 'npm:stripe@17';
 import { corsHeaders } from '../_shared/cors.ts';
 import { notifyUser } from '../_shared/notify.ts';
 import { refundOrder } from '../_shared/refundOrder.ts';
+import { escapeHtml } from '../_shared/email.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -101,14 +102,14 @@ Deno.serve(async (req) => {
           listing_id: anchorListingId,
           sender_id: user.id,
           recipient_id: order.buyer_id,
-          body: `I've declined the refund request for this order.${note ? ` ${note}` : ''}`,
+          body: `I've declined the refund request for this order.${note ? ` ${escapeHtml(String(note))}` : ''}`,
         });
       }
       await notifyUser(
         supabase,
         order.buyer_id,
         'Refund request declined',
-        `<p>Your refund request was declined.${note ? ` ${note}` : ''}</p>`,
+        `<p>Your refund request was declined.${note ? ` ${escapeHtml(String(note))}` : ''}</p>`,
       );
       return new Response(JSON.stringify({ status: 'declined' }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

@@ -5,7 +5,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';
 import { notifyUser } from '../_shared/notify.ts';
-import { formatMoney, SITE_URL } from '../_shared/email.ts';
+import { escapeHtml, formatMoney, SITE_URL } from '../_shared/email.ts';
 import { listingMatchesSearch, type SavedSearch } from '../_shared/matchSearch.ts';
 import { prepareFitAlerts } from '../_shared/fitAlerts.ts';
 
@@ -85,7 +85,7 @@ Deno.serve(async (req) => {
       const items = matched
         .map((l) => {
           const link = l.bundle_id ? `${SITE_URL}/club-gear/${l.bundle_id}` : `${SITE_URL}/listing/${l.id}`;
-          return `<li><a href="${link}">${l.title}</a> — ${formatMoney(l.price ?? 0, l.currency)}, ${l.location}</li>`;
+          return `<li><a href="${link}">${escapeHtml(l.title)}</a> — ${formatMoney(l.price ?? 0, l.currency)}, ${escapeHtml(l.location ?? '')}</li>`;
         })
         .join('');
       await notifyUser(

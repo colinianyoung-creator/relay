@@ -4,6 +4,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';
 import { notifyUser } from '../_shared/notify.ts';
+import { escapeHtml } from '../_shared/email.ts';
 
 const METHODS = ['collection', 'courier', 'freight'];
 
@@ -157,7 +158,7 @@ Deno.serve(async (req) => {
         supabase,
         order.buyer_id,
         'Your order has shipped',
-        `<p>${itemNote} — the seller has marked your order as shipped. Check the order's Delivery section for tracking details.</p>`,
+        `<p>${escapeHtml(itemNote)} — the seller has marked your order as shipped. Check the order's Delivery section for tracking details.</p>`,
       );
     }
 

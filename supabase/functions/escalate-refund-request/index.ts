@@ -5,6 +5,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';
 import { notifyUser } from '../_shared/notify.ts';
 import { canEscalatePending, SELLER_REPLY_DAYS } from '../_shared/refundHold.ts';
+import { escapeHtml } from '../_shared/email.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -109,7 +110,7 @@ Deno.serve(async (req) => {
         supabase,
         admin.id,
         'Refund request escalated',
-        `<p>A buyer has escalated ${unanswered ? 'an unanswered' : 'a declined'} refund request — ${request.reason}. Check Admin &gt; Orders to review it.</p>`,
+        `<p>A buyer has escalated ${unanswered ? 'an unanswered' : 'a declined'} refund request — ${escapeHtml(String(request.reason))}. Check Admin &gt; Orders to review it.</p>`,
       );
     }
 

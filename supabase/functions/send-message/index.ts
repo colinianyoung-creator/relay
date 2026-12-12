@@ -4,6 +4,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';
 import { notifyUser } from '../_shared/notify.ts';
+import { escapeHtml } from '../_shared/email.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -64,7 +65,7 @@ Deno.serve(async (req) => {
       supabase,
       recipientId,
       `New message from ${sender?.name ?? 'a Relay member'}`,
-      `<p>About "${listing?.title ?? 'your listing'}":</p><p>${body}</p>`,
+      `<p>About "${escapeHtml(listing?.title ?? 'your listing')}":</p><p style="white-space: pre-wrap;">${escapeHtml(String(body))}</p>`,
     );
 
     return new Response(JSON.stringify({ id: message.id }), {

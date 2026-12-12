@@ -5,6 +5,8 @@
 // unpaid for a few days while a deal gets finalised never goes stale.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';
+import { escapeHtml, formatMoney } from '../_shared/email.ts';
+import { notifyUser } from '../_shared/notify.ts';
 
 // Kept identical to create-purchase-checkout's constants, just computed
 // early here (before any Stripe session exists) so the invoice can show
@@ -76,7 +78,7 @@ Deno.serve(async (req) => {
 
     const { data: listings, error: listingsError } = await supabase
       .from('listings')
-      .select('id, seller_id, sold_at, fee_status')
+      .select('id, title, seller_id, sold_at, fee_status')
       .in('id', listingIds);
     if (listingsError || !listings || listings.length !== listingIds.length) {
       return new Response(JSON.stringify({ error: 'One or more listings could not be found' }), {
@@ -126,6 +128,19 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
+
+    const { data: sellerProfile } = await supabase.from('profiles').select('name').eq('id', user.id).single();
+    const sellerName = sellerProfile?.name ?? 'A Relay seller';
+    const total = formatMoney(Number(amount), String(currency).toUpperCase());
+    await notifyUser(
+      supabase,
+      buyerId,
+      `${sellerName} has sent you an order to pay (${total})`,
+      `<p>${escapeHtml(sellerName)} has created an order for you, totalling <strong>${total}</strong>:</p>` +
+        `<ul>${listings.map((l) => `<li>${escapeHtml(l.title)}</li>`).join('')}</ul>` +
+        '<p>Nothing is charged until you choose to pay. If you weren\'t expecting this, don\'t pay it.</p>',
+      { label: 'View and pay', path: '/account?tab=orders' },
+    );
 
     return new Response(JSON.stringify({ id: order.id }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

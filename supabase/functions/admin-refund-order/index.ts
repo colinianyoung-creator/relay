@@ -12,6 +12,7 @@ import Stripe from 'npm:stripe@17';
 import { corsHeaders } from '../_shared/cors.ts';
 import { notifyUser } from '../_shared/notify.ts';
 import { refundOrder } from '../_shared/refundOrder.ts';
+import { escapeHtml } from '../_shared/email.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -118,13 +119,13 @@ Deno.serve(async (req) => {
       supabase,
       order.buyer_id,
       'Refund issued',
-      `<p>Relay has issued a refund for this order — ${reason}.</p>`,
+      `<p>Relay has issued a refund for this order — ${escapeHtml(String(reason))}.</p>`,
     );
     await notifyUser(
       supabase,
       order.seller_id,
       'A refund was issued on one of your orders',
-      `<p>Relay has refunded a buyer for one of your orders — ${reason}.</p>`,
+      `<p>Relay has refunded a buyer for one of your orders — ${escapeHtml(String(reason))}.</p>`,
     );
 
     return new Response(JSON.stringify({ ok: true }), {

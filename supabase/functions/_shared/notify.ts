@@ -2,13 +2,14 @@
 // Never throws — a failed/missing email must never turn an otherwise-
 // successful message/offer action into a user-facing error.
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { sendEmail, SITE_URL, wrapEmailBody } from './email.ts';
+import { escapeHtml, sendEmail, SITE_URL, wrapEmailBody } from './email.ts';
 
 export async function notifyUser(
   supabase: ReturnType<typeof createClient>,
   userId: string,
   subject: string,
   bodyHtml: string,
+  cta: { label: string; path: string } = { label: 'View on Relay', path: '/account' },
 ): Promise<void> {
   try {
     const [{ data: profile }, authRes] = await Promise.all([
@@ -21,9 +22,9 @@ export async function notifyUser(
       to: email,
       subject,
       html: wrapEmailBody({
-        bodyHtml: `<p style="margin: 0 0 12px;">Hi ${profile?.name ?? 'there'},</p>${bodyHtml}`,
-        ctaLabel: 'View on Relay',
-        ctaUrl: `${SITE_URL}/account`,
+        bodyHtml: `<p style="margin: 0 0 12px;">Hi ${escapeHtml(profile?.name ?? 'there')},</p>${bodyHtml}`,
+        ctaLabel: cta.label,
+        ctaUrl: `${SITE_URL}${cta.path}`,
       }),
     });
   } catch (err) {
