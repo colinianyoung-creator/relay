@@ -1,5 +1,6 @@
 import { ExternalLink } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { PartIcon } from '@/components/PartIcon';
 import { isAffiliate, productHref, relayHref, type PartProduct } from '@/lib/partsCatalog';
 
 export function PartCard({ product, size }: { product: PartProduct; size?: string }) {
@@ -8,7 +9,8 @@ export function PartCard({ product, size }: { product: PartProduct; size?: strin
   const direct = !product.affiliateUrl.trim() && product.shop;
   return (
     <article className="flex flex-col rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5">
-      <p className="text-xs uppercase tracking-wide text-[var(--color-ink-soft)]">{product.brand ?? 'Consumable'}</p>
+      <PartIcon type={product.type} />
+      <p className="mt-4 text-xs uppercase tracking-wide text-[var(--color-ink-soft)]">{product.brand ?? 'Consumable'}</p>
       <h3 className="mt-1 text-base font-medium">{product.name}</h3>
       <p className="mt-2 text-sm text-[var(--color-ink-soft)]">{product.blurb}</p>
       <p className="mt-3 border-t border-[var(--color-line)] pt-3 text-xs text-[var(--color-ink-soft)]">
