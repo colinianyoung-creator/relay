@@ -49,7 +49,28 @@ export interface PartProduct {
   shop?: { name: string; url: string };
   /** What to look for among used listings on Relay. Empty = no link. */
   relayQuery?: string;
+  /** A photo of this kind of part. Cards without one show a drawing. */
+  photo?: PartPhoto;
 }
+
+/** Openly licensed photos from Wikimedia Commons, saved in public/parts/. Credit lines are required by the licences. */
+export interface PartPhoto {
+  src: string;
+  author: string;
+  licence: string;
+  licenceUrl: string;
+  /** Wikimedia Commons file page */
+  source: string;
+}
+
+const BY_SA_4 = 'https://creativecommons.org/licenses/by-sa/4.0/';
+const PHOTOS = {
+  tyre: { src: '/parts/tyre.jpg', author: 'Petar Milošević', licence: 'CC BY-SA 4.0', licenceUrl: BY_SA_4, source: 'https://commons.wikimedia.org/wiki/File:Schwalbe_Lugano_700%C3%9725.jpg' },
+  tubes: { src: '/parts/tubes.jpg', author: 'Simon Bohnsack', licence: 'CC BY-SA 4.0', licenceUrl: BY_SA_4, source: 'https://commons.wikimedia.org/wiki/File:Schwalbe_Schl%C3%A4uche.jpg' },
+  bearing: { src: '/parts/bearing.jpg', author: 'R. Henrik Nilsson', licence: 'CC BY 4.0', licenceUrl: 'https://creativecommons.org/licenses/by/4.0/', source: 'https://commons.wikimedia.org/wiki/File:1990s_FAG_6304_RSR_single_row_deep_groove_ball_bearing_made_in_Germany_view_1.jpg' },
+  tape: { src: '/parts/tape.jpg', author: 'Glory Cycles', licence: 'CC BY 2.0', licenceUrl: 'https://creativecommons.org/licenses/by/2.0/', source: 'https://commons.wikimedia.org/wiki/File:Supacaz_Tape_-_01.jpg' },
+  chain: { src: '/parts/chain.jpg', author: 'NonNerd', licence: 'CC0', licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/', source: 'https://commons.wikimedia.org/wiki/File:Close_up_seven_speed_gear.jpg' },
+} satisfies Record<string, PartPhoto>;
 
 const SPOKZ = { name: 'Spokz', url: 'https://www.spokz.co.uk/' };
 const DRAFT = { name: 'Draft Wheelchairs', url: 'https://www.draftwheelchairs.com/' };
@@ -82,6 +103,7 @@ export const PARTS_GROUPS: PartsGroup[] = [
         searchQuery: 'Schwalbe Right Run wheelchair tyre',
         shop: SPOKZ,
         relayQuery: 'tyre',
+        photo: PHOTOS.tyre,
       },
       {
         id: 'court-inner-tubes',
@@ -93,6 +115,7 @@ export const PARTS_GROUPS: PartsGroup[] = [
         searchQuery: 'wheelchair inner tube',
         shop: SPOKZ,
         relayQuery: 'tube',
+        photo: PHOTOS.tubes,
       },
       {
         id: 'court-wheel-bearings',
@@ -104,6 +127,7 @@ export const PARTS_GROUPS: PartsGroup[] = [
         searchQuery: 'wheelchair wheel bearings sealed',
         shop: SPOKZ,
         relayQuery: 'wheel',
+        photo: PHOTOS.bearing,
       },
       {
         id: 'court-pushrim-covers',
@@ -134,6 +158,7 @@ export const PARTS_GROUPS: PartsGroup[] = [
         searchQuery: 'racing wheelchair tyres',
         shop: DRAFT,
         relayQuery: 'racing wheel',
+        photo: PHOTOS.tyre,
       },
       {
         id: 'racing-inner-tubes',
@@ -144,6 +169,7 @@ export const PARTS_GROUPS: PartsGroup[] = [
         affiliateUrl: '',
         searchQuery: 'racing wheelchair inner tube presta',
         shop: DRAFT,
+        photo: PHOTOS.tubes,
       },
       {
         id: 'racing-bearings',
@@ -154,6 +180,7 @@ export const PARTS_GROUPS: PartsGroup[] = [
         affiliateUrl: '',
         searchQuery: 'racing wheelchair hub bearings',
         shop: DRAFT,
+        photo: PHOTOS.bearing,
       },
       {
         id: 'racing-grip-tape',
@@ -164,6 +191,7 @@ export const PARTS_GROUPS: PartsGroup[] = [
         affiliateUrl: '',
         searchQuery: 'racing wheelchair push rim grip tape',
         shop: DRAFT,
+        photo: PHOTOS.tape,
       },
     ],
   },
@@ -183,6 +211,7 @@ export const PARTS_GROUPS: PartsGroup[] = [
         searchQuery: 'handcycle tyres',
         shop: tredz('handcycle tyre'),
         relayQuery: 'handcycle',
+        photo: PHOTOS.tyre,
       },
       {
         id: 'handcycle-inner-tubes',
@@ -194,6 +223,7 @@ export const PARTS_GROUPS: PartsGroup[] = [
         searchQuery: 'bicycle inner tube presta',
         shop: tredz('inner tube'),
         relayQuery: 'handcycle',
+        photo: PHOTOS.tubes,
       },
       {
         id: 'handcycle-chain-lube',
@@ -204,6 +234,7 @@ export const PARTS_GROUPS: PartsGroup[] = [
         affiliateUrl: '',
         searchQuery: 'bicycle chain lubricant wet lube',
         shop: tredz('chain lube'),
+        photo: PHOTOS.chain,
       },
       {
         id: 'handcycle-grips',
@@ -214,6 +245,7 @@ export const PARTS_GROUPS: PartsGroup[] = [
         affiliateUrl: '',
         searchQuery: 'handcycle crank grips',
         relayQuery: 'handcycle',
+        photo: PHOTOS.tape,
       },
     ],
   },

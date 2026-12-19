@@ -9,7 +9,23 @@ export function PartCard({ product, size }: { product: PartProduct; size?: strin
   const direct = !product.affiliateUrl.trim() && product.shop;
   return (
     <article className="flex flex-col rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5">
-      <PartIcon type={product.type} />
+      {product.photo ? (
+        <figure>
+          <img src={product.photo.src} alt="" loading="lazy" className="h-28 w-full rounded-xl object-cover" />
+          <figcaption className="mt-1 text-[10px] leading-tight text-[var(--color-ink-soft)]">
+            Photo:{' '}
+            <a href={product.photo.source} target="_blank" rel="noopener noreferrer" className="underline">
+              {product.photo.author}
+            </a>
+            ,{' '}
+            <a href={product.photo.licenceUrl} target="_blank" rel="noopener noreferrer" className="underline">
+              {product.photo.licence}
+            </a>
+          </figcaption>
+        </figure>
+      ) : (
+        <PartIcon type={product.type} />
+      )}
       <p className="mt-4 text-xs uppercase tracking-wide text-[var(--color-ink-soft)]">{product.brand ?? 'Consumable'}</p>
       <h3 className="mt-1 text-base font-medium">{product.name}</h3>
       <p className="mt-2 text-sm text-[var(--color-ink-soft)]">{product.blurb}</p>
