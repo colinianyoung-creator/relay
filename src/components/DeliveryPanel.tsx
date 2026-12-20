@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import QRCode from 'qrcode';
 import { CheckCircle2, FileText, Loader2, MapPin, Printer, QrCode, Truck, X } from 'lucide-react';
 import {
@@ -14,6 +15,7 @@ import {
 import { formatDate, formatDateTime } from '@/lib/format';
 import { refundWindowEnd } from '@/lib/refundWindow';
 import type { TrackerStep } from './OrderStatusTracker';
+import { ArrangeDeliveryCard } from './ArrangeDeliveryCard';
 
 export const METHOD_LABEL: Record<string, string> = {
   collection: 'Local collection',
@@ -112,6 +114,9 @@ export function DeliveryPanel({ order, onChanged }: { order: MyOrder; onChanged:
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [handoverQr, setHandoverQr] = useState<{ dataUrl: string; expiresAt: string; scanUrl: string } | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
+  const navigate = useNavigate();
+  const [codeEntry, setCodeEntry] = useState('');
+  const [codeError, setCodeError] = useState<string | null>(null);
 
   async function handleRequestQuote() {
     setError(null);
@@ -235,6 +240,19 @@ export function DeliveryPanel({ order, onChanged }: { order: MyOrder; onChanged:
       !order.trackingReference &&
       order.trackingStatus !== 'delivered');
   const isCollection = order.deliveryMethod === 'collection' || !order.deliveryMethod;
+  const needsDelivery =
+    order.status === 'paid' && order.transferStatus === 'pending' && !order.shippedAt && order.deliveryMethod !== 'collection';
+
+  // Camera not working? The buyer can paste the link or code the seller or driver sends.
+  function handleCodeEntry(e: React.FormEvent) {
+    e.preventDefault();
+    const token = codeEntry.match(/[a-f0-9]{64}/i)?.[0];
+    if (!token) {
+      setCodeError("That doesn't look like a handover code or link.");
+      return;
+    }
+    navigate(`/scan/${token.toLowerCase()}`);
+  }
   // Scopes the print CSS below to this order's own label — this panel can
   // render more than once on one page (e.g. a seller's order list).
   const labelPrintId = `shipping-label-${order.id}`;
@@ -265,6 +283,8 @@ export function DeliveryPanel({ order, onChanged }: { order: MyOrder; onChanged:
       )}
 
       {error && <p role="alert" className="mb-2 text-[var(--color-brand-dark)]">{error}</p>}
+
+      {needsDelivery && <ArrangeDeliveryCard order={order} />}
 
       {!editing && (
         <>
@@ -397,6 +417,35 @@ export function DeliveryPanel({ order, onChanged }: { order: MyOrder; onChanged:
             )}
           </div>
 
+          {order.role === 'buyer' && order.transferStatus === 'pending' && !order.receivedConfirmedAt && (
+            <form onSubmit={handleCodeEntry} className="mt-3">
+              <label htmlFor={`code-${order.id}`} className="block text-[10px] text-[var(--color-ink-soft)]">
+                Can't scan? Paste the handover link or code the seller sent you.
+              </label>
+              <div className="mt-1 flex gap-2">
+                <input
+                  id={`code-${order.id}`}
+                  value={codeEntry}
+                  onChange={(e) => {
+                    setCodeEntry(e.target.value);
+                    setCodeError(null);
+                  }}
+                  placeholder="Handover link or code"
+                  autoComplete="off"
+                  className="min-w-0 flex-1 rounded-lg border border-[var(--color-line)] bg-[var(--color-paper)] px-2.5 py-1.5 text-xs outline-none focus:border-[var(--color-ink-soft)]"
+                />
+                <button
+                  type="submit"
+                  disabled={!codeEntry.trim()}
+                  className="rounded-full border border-[var(--color-line)] px-3 py-1.5 text-xs font-medium text-[var(--color-ink-soft)] hover:border-[var(--color-ink)] hover:text-[var(--color-ink)] disabled:opacity-60"
+                >
+                  Open
+                </button>
+              </div>
+              {codeError && <p role="alert" className="mt-1 text-[var(--color-brand-dark)]">{codeError}</p>}
+            </form>
+          )}
+
           {handoverQr && (
             <div className="mt-3 rounded-xl border border-[var(--color-line)] p-3">
               <style>{`
@@ -473,6 +522,7 @@ export function DeliveryPanel({ order, onChanged }: { order: MyOrder; onChanged:
                 {isCollection
                   ? 'Show this to the buyer at handover.'
                   : 'Print this and stick it on the parcel. Scan it yourself when you send it to mark the order shipped, then the buyer scans it again when it arrives.'}{' '}
+                {!isCollection && 'Using a driver instead? Send them a screenshot and ask them to show it to the buyer on delivery. If the buyer can\'t scan it, they can still confirm receipt themselves.'}{' '}
                 Expires {formatDateTime(handoverQr.expiresAt)}.
               </p>
             </div>
