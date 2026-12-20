@@ -15,7 +15,7 @@ const steps = [
   {
     icon: Handshake,
     title: 'Pay securely, all in one place',
-    body: "Once a price is agreed — asking price, an accepted offer, or a seller-sent invoice — you pay in-app via Stripe. Relay never sees your card details; Stripe holds the payment in Relay's own account until you confirm receipt (or, if you don't respond, until 14 days after the seller marks it shipped), then releases it to the seller. Every seller of a priced item has set up payouts first, so every sale is protected.",
+    body: "Once a price is agreed — asking price, an accepted offer, or a seller-sent invoice — you pay in-app via Stripe. Relay never sees your card details; Stripe holds the payment in Relay's own account until you confirm receipt (or, if you don't respond, until 14 days after the seller marks it shipped), then releases it to the seller. Every seller of a priced item has set up payouts first, so every sale is protected. Kit is often bulky, so delivery is flexible: collect in person and scan the seller's handover code, or send by courier or freight with a tracking reference, and the payment is released 48 hours after it's marked delivered unless a refund request or dispute is open.",
   },
 ];
 
